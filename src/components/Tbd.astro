@@ -1,10 +1,13 @@
 ---
 /**
- * <Tbd>…</Tbd> or <Tbd value="[ship date]" />
- * Renders an unknown (bracketed) value in <span class="tbd"> so every placeholder looks the same
- * and can be found with `document.querySelectorAll('.tbd')`. Pass values from src/config/site.ts.
+ * An unknown that is still to be decided. Pass the bracketed value from src/config/site.ts.
+ * On the page it reads "TBA" (or "Price TBA"), quietly marked; the bracketed name stays in the title
+ * attribute and data-tbd so every open item can be found with document.querySelectorAll('.tbd').
  */
 interface Props { value?: string }
 const { value } = Astro.props;
+const slot = (await Astro.slots.render('default'))?.trim() ?? '';
+const key = (value ?? slot).trim();
+const text = key === '[price]' ? 'Price TBA' : 'TBA';
 ---
-<span class="tbd">{value ?? ''}<slot /></span>
+<span class="tbd" title={`To be announced: ${key.replace(/[\[\]]/g, '')}`} data-tbd={key}>{text}</span>

@@ -113,6 +113,17 @@ async function initReveals(token: number): Promise<void> {
   window.clearTimeout(safety);
 }
 
+/** Canisters outside the hero turn slowly as their section scrolls past (scrubbed, transform only). */
+function initCanTurn(): void {
+  if (prefersReducedMotion()) return;
+  document.querySelectorAll<HTMLElement>('[data-can-turn]').forEach((el) => {
+    gsap.fromTo(el, { '--tilt': '-18deg' }, {
+      '--tilt': '18deg', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
+    });
+  });
+}
+
 export function destroyMotion(): void {
   initToken++;
   cleanups.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
@@ -130,6 +141,7 @@ export function initMotion(): void {
   const token = initToken;
   startLenis();
   void initReveals(token);
+  initCanTurn();
   ScrollTrigger.refresh();
 }
 

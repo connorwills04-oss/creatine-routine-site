@@ -5,7 +5,7 @@ import Button from '../../components/Button.astro';
 import Tbd from '../../components/Tbd.astro';
 import ContentRow from '../../components/content/ContentRow.astro';
 import SourceNote from '../../components/content/SourceNote.astro';
-import { site } from '../../config/site';
+import { site, brandLabel } from '../../config/site';
 const { am, pm } = site.formulas;
 ---
 <Base title="Science" description="What is in each stick, and why it is there." tone="paper">
@@ -14,7 +14,7 @@ const { am, pm } = site.formulas;
     <div class="wrap sci-intro__grid">
       <Headline as="h1" size="h1" class="sci-intro__h">What's in the sticks, <em>and why.</em></Headline>
       <p class="prose sci-intro__p">
-        {site.brand.name} is two sticks: one for the morning, one for the evening. This page explains what is in each, why it is there, and where the research is settled and where it is not.
+        {brandLabel} is two sticks: one for the morning, one for the evening. This page explains what is in each, why it is there, and where the research is settled and where it is not.
       </p>
     </div>
   </section>

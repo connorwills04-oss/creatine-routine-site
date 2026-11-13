@@ -39,7 +39,7 @@ const isAm = kind === 'am';
     </div>
     <div class="ing__stage" aria-hidden="true">
       <span class="ing__giant">{isAm ? 'AM' : <em>PM</em>}</span>
-      <Canister kind={kind} open size="clamp(12px, 1.7vw, 24px)" class="ing__can" />
+      <div class="ing__can" data-can-turn><Canister kind={kind} open size="clamp(14px, 2.4vw, 36px)" turn={isAm ? -30 : 30} /></div>
     </div>
   </div>
 </section>
@@ -48,20 +48,20 @@ const isAm = kind === 'am';
   .ing__grid { display: flex; flex-wrap: wrap; gap: clamp(40px, 6vw, 96px); align-items: flex-start; }
   .ing__main { flex: 7 1 560px; min-width: 0; }
   .ing__stage {
-    flex: 5 1 320px; min-width: 0; align-self: flex-end;
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    flex: 5 1 320px; min-width: 0; align-self: flex-end; justify-content: flex-end; min-height: clamp(260px, 40vw, 620px);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 0; position: relative;
     border-bottom: 1px solid var(--line-paper); container-type: inline-size;
   }
   .ing--pm .ing__stage { border-bottom-color: var(--line-night); }
   .ing__eyebrow { margin-bottom: 20px; }
   .ing__giant {
-    font-family: var(--font-display); font-weight: 400; font-size: clamp(120px, 50cqw, 460px);
+    font-family: var(--font-display); font-weight: 400; font-size: clamp(140px, 62cqw, 520px);
     line-height: 0.72; letter-spacing: -0.03em; color: var(--line-paper);
-    user-select: none; margin-bottom: -0.015em; min-width: 0;
+    user-select: none; margin-bottom: -0.015em; min-width: 0; position: absolute; left: 0; bottom: 0;
   }
   .ing--pm .ing__giant { color: var(--line-night-2); }
   .ing__giant em { font-style: italic; }
-  .ing .ing__can { margin-bottom: -1px; flex: none; }
+  .ing__can { flex: none; line-height: 0; margin: 0 clamp(20px, 3vw, 56px) clamp(8px, 1vw, 16px); }
   .ing__rows { list-style: none; padding: 0; margin: clamp(40px, 5vw, 72px) 0 0; }
   .ing__row {
     display: flex; flex-wrap: wrap; gap: 8px clamp(24px, 4vw, 64px); align-items: baseline;
@@ -79,6 +79,8 @@ const isAm = kind === 'am';
   .ing__dose { margin-top: 12px; }
   @media (min-width: 960px) {
     .ing--pm .ing__stage { order: -1; }
-    .ing--pm .ing__stage { flex-direction: row-reverse; }
+    .ing--pm .ing__stage { justify-content: flex-start; }
+    .ing--pm .ing__giant { left: auto; right: 0; }
+    .ing__stage { position: sticky; top: 14vh; }
   }
 </style>

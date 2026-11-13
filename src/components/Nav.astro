@@ -1,5 +1,5 @@
 ---
-import { site } from '../config/site';
+import { site, brandLabel } from '../config/site';
 import { u } from '../lib/url';
 /**
  * Site nav. Props:
@@ -17,7 +17,7 @@ const isCurrent = (href: string) => here === u(href).replace(/\/?$/, '/');
 ---
 <header class={`nav nav--${tone}`} data-nav>
   <div class="nav__inner">
-    <a class="nav__brand" href={u('/')} aria-label={`${site.brand.name}, home`} aria-current={isCurrent('/') ? 'page' : undefined}>{site.brand.name}</a>
+    <a class="nav__brand" href={u('/')} aria-label={`${brandLabel}, home`} aria-current={isCurrent('/') ? 'page' : undefined}>{brandLabel}</a>
     <div class="nav__right">
       <nav class="nav__links" id="nav-links" aria-label="Primary" data-nav-links>
         {site.nav.map((l) => (

@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Headline from '../../components/Headline.astro';
 import Button from '../../components/Button.astro';
 import Tbd from '../../components/Tbd.astro';
-import { site } from '../../config/site';
+import { site, brandLabel } from '../../config/site';
 import { u } from '../../lib/url';
 const { am, pm } = site.formulas;
 const un = site.unknowns;
@@ -22,7 +22,7 @@ const un = site.unknowns;
         <h2 class="display display--h3 grp__t">The routine</h2>
         <div class="grp__items">
           <details open><summary>What is it?</summary>
-            <div class="ans prose"><p>{site.brand.name} is a creatine routine in two sticks: a white stick for the morning and a black stick for the evening. Creatine supports muscle when taken consistently, so the sticks are built around two moments that already happen each day.</p></div></details>
+            <div class="ans prose"><p>{brandLabel} is a creatine routine in two sticks: a white stick for the morning and a black stick for the evening. Creatine supports muscle when taken consistently, so the sticks are built around two moments that already happen each day.</p></div></details>
           <details><summary>When do I take each stick?</summary>
             <div class="ans prose"><p>Take the white stick with breakfast and the black stick in the evening. The morning stick contains caffeine, so keep it to mornings.</p></div></details>
           <details><summary>What if I miss one?</summary>

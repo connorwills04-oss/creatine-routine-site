@@ -16,7 +16,8 @@ let closing = false;
 function tbd(text: string): HTMLElement {
   const s = document.createElement('span');
   s.className = 'tbd';
-  s.textContent = text;
+  s.textContent = text === '[price]' ? 'Price TBA' : 'TBA';
+  s.title = 'To be announced: ' + text.replace(/[\[\]]/g, '');
   return s;
 }
 

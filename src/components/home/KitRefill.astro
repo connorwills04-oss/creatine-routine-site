@@ -18,9 +18,9 @@ import Canister from '../Canister.astro';
           <div class="kit__action"><Button href="/product/">Preorder the starter kit</Button></div>
           <Label class="kit__ship">Preorder now. Ships <Tbd value={site.unknowns.shipDate} />.</Label>
         </div>
-        <div class="kit__cans" aria-hidden="true">
-          <Canister kind="am" open size="clamp(11px, 1.35vw, 19px)" />
-          <Canister kind="pm" open size="clamp(11px, 1.35vw, 19px)" />
+        <div class="kit__cans" aria-hidden="true" data-can-turn>
+          <Canister kind="am" open size="clamp(12px, 1.6vw, 23px)" turn={26} />
+          <Canister kind="pm" open size="clamp(12px, 1.6vw, 23px)" turn={-26} />
         </div>
       </article>
       <article class="kit__card kit__card--refill">
@@ -40,7 +40,6 @@ import Canister from '../Canister.astro';
   .kit__card { border-radius: var(--r-card); padding: clamp(24px, 3.4vw, 56px); }
   .kit__card--kit { flex: 7 1 520px; background: var(--night); color: var(--on-night); display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between; min-height: 420px; }
   .kit__card--kit .kit__body { flex: 1 1 260px; display: flex; flex-direction: column; align-items: flex-start; }
-  .kit__card--kit .tbd { background: var(--line-night-2); color: var(--on-night); }
   .kit__card--kit .label { color: var(--on-night-2); }
   .kit__card--refill { flex: 5 1 320px; background: var(--white); border: 1px solid var(--line-paper); display: flex; flex-direction: column; align-items: flex-start; }
   .kit__text { margin-top: 16px; max-width: 34ch; }
@@ -49,5 +48,5 @@ import Canister from '../Canister.astro';
   .kit__price { margin-top: 24px; font-family: var(--font-display); font-size: clamp(32px, 3vw, 44px); line-height: 1; }
   .kit__action { margin-top: 24px; }
   .kit__ship { margin-top: 16px; }
-  .kit__cans { display: flex; align-items: flex-end; gap: clamp(10px, 1.4vw, 20px); flex: none; }
+  .kit__cans { display: flex; align-items: flex-end; gap: clamp(44px, 5vw, 80px); flex: none; padding: 0 clamp(24px, 3vw, 48px) 12px; }
 </style>

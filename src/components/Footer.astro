@@ -1,5 +1,5 @@
 ---
-import { site } from '../config/site';
+import { site, brandLabel } from '../config/site';
 import { u } from '../lib/url';
 import Tbd from './Tbd.astro';
 /** Site footer on night. No props. Content comes from src/config/site.ts. Carries the FDA disclaimer and caffeine disclosure. */
@@ -9,7 +9,7 @@ const caffeine = site.formulas.am.ingredients.find((i) => i.name === 'Caffeine')
 <footer class="site-footer" data-footer>
   <div class="wrap site-footer__top">
     <div class="site-footer__id">
-      <a class="site-footer__word display" href={u('/')}>{site.brand.name}</a>
+      <a class="site-footer__word display" href={u('/')}>{brandLabel}</a>
       <p class="site-footer__desc">{site.brand.descriptor}</p>
     </div>
     <nav class="site-footer__cols" aria-label="Footer">

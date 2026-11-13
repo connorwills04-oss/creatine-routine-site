@@ -39,6 +39,8 @@ async function initHero(): Promise<void> {
     // at p = 1 the panel edge reaches x = 0 so the hero is fully night
     const css = sf - (st.p * EDGE) / track();
     hero.style.setProperty('--s', css.toFixed(5));
+    // the canisters turn a little toward the line as it moves
+    hero.style.setProperty('--tilt', ((sf - 0.5) * 22).toFixed(2) + 'deg');
     handle.setAttribute('aria-valuenow', String(Math.round(st.s * 100)));
   };
   const xToS = (clientX: number) => clamp((clientX - hero.getBoundingClientRect().left - EDGE) / track());

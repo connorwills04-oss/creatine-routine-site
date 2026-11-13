@@ -16,8 +16,8 @@ const names = (f: typeof am | typeof pm) => f.ingredients.map((i) => i.name).joi
       <div class="pdp__gallery">
         <div class="pdp-scene" role="img" aria-label="The morning and evening canisters, open, side by side">
           <div class="pdp-scene__row">
-            <Canister kind="am" open size="clamp(13px, 2.3vw, 28px)" />
-            <Canister kind="pm" open size="clamp(13px, 2.3vw, 28px)" />
+            <Canister kind="am" open size="clamp(13px, 2.3vw, 28px)" turn={26} />
+            <Canister kind="pm" open size="clamp(13px, 2.3vw, 28px)" turn={-26} />
           </div>
           <span class="pdp-scene__base" aria-hidden="true"></span>
         </div>

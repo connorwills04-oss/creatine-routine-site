@@ -55,6 +55,11 @@ export const site = {
   },
 } as const;
 
+/** True once a real brand name replaces the bracketed placeholder. */
+export const brandNamed: boolean = !site.brand.name.startsWith('[');
+/** What the site calls itself in the nav, footer and titles. Falls back to the descriptor until the name is final. */
+export const brandLabel: string = brandNamed ? site.brand.name : 'The Creatine Routine';
+
 export type Formula = (typeof site.formulas)['am' | 'pm'];
 
 /** True once both PUBLIC_SHOPIFY_* env vars are set. The cart agent should check this. */

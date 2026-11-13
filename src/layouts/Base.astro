@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { site } from '../config/site';
+import { site, brandLabel } from '../config/site';
 import { u } from '../lib/url';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -28,7 +28,7 @@ interface Props {
   hideFooter?: boolean;
 }
 const { title, description, tone = 'paper', navTone = tone, hideNav = false, hideFooter = false } = Astro.props;
-const fullTitle = `${title} · ${site.brand.name}`;
+const fullTitle = `${title} · ${brandLabel}`;
 ---
 <html lang="en" transition:animate="none">
   <head>
