@@ -39,7 +39,6 @@ const sticks = [
       <span class="can__sq"></span>
       <span class="can__top">{brandNamed ? site.brand.name : site.brand.descriptor}</span>
       <span class="can__big">{f.name}</span>
-      <span class="can__foot">{kind === 'am' ? 'Morning' : 'Evening'} · 30 sticks</span>
     </div>
   </div>
 </div>
@@ -57,7 +56,7 @@ const sticks = [
   .can--open { padding-top: 3.2em; }
   .can__rig {
     position: relative; width: 6em; height: 12em; transform-style: preserve-3d;
-    transform: rotateX(-9deg) rotateY(calc(var(--turn, -32deg) + var(--tilt, 0deg)));
+    transform: rotateX(-13deg) rotateY(calc(var(--turn, -32deg) + var(--tilt, 0deg)));
   }
   .can__f { position: absolute; left: 0; top: 0; width: 6em; height: 12em; box-sizing: border-box; border: 1px solid var(--c-edge); backface-visibility: hidden; }
   .can__f--front { background: var(--c-front); color: var(--c-ink); transform: translateZ(3em); }
@@ -70,8 +69,8 @@ const sticks = [
   .can:not(.can--open) .can__side::before { content: ''; position: absolute; left: 0; right: 0; top: 3.4em; border-top: 1px solid var(--c-edge); }
 
   .can__sq { position: absolute; right: 0.6em; top: 0.62em; width: 0.42em; height: 0.42em; background: var(--amber); }
-  .can__top { position: absolute; left: 0.6em; top: 0.6em; right: 1.4em; font-family: var(--font-text); font-weight: 500; font-size: 0.34em; line-height: 1.25; }
-  .can__big { position: absolute; left: 0.15em; bottom: 0.42em; font-family: var(--font-display); font-weight: 400; font-size: 3.5em; letter-spacing: -0.05em; line-height: 0.8; }
+  .can__top { position: absolute; left: 0.6em; top: 0.6em; right: 1.4em; font-family: var(--font-text); font-weight: 500; font-size: 0.52em; line-height: 1.15; letter-spacing: -0.01em; max-width: 8em; }
+  .can__big { position: absolute; left: 0.15em; bottom: 0.42em; font-family: var(--font-display); font-weight: 400; font-size: 3.1em; letter-spacing: -0.05em; line-height: 0.8; }
   .can--pm .can__big { font-style: italic; }
   .can__foot { position: absolute; left: 0.6em; bottom: 0.6em; font-family: var(--font-text); font-weight: 500; font-size: 0.3em; line-height: 1; }
   .can__big + .can__foot { bottom: auto; top: 1.6em; left: 0.6em; font-size: 0.3em; opacity: 0.72; }

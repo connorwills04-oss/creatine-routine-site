@@ -34,7 +34,7 @@ const isCurrent = (href: string) => here === u(href).replace(/\/?$/, '/');
   .nav--night { --nav-fg: var(--on-night); --nav-bg: var(--night); --nav-line: var(--line-night-2); }
   .nav--blend { --nav-fg: #fff; --nav-bg: transparent; --nav-line: transparent; position: static; border-bottom: 0; }
   .nav__inner { max-width: var(--max); margin-inline: auto; padding: 0 var(--gutter); min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; position: relative; }
-  .nav__brand { font-family: var(--font-display); font-size: 28px; letter-spacing: -0.02em; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap); }
+  .nav__brand { font-family: var(--font-display); font-size: clamp(19px, 5.2vw, 28px); white-space: nowrap; letter-spacing: -0.02em; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap); }
   .nav__right { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
   .nav__links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
   .nav__links a, .nav__cart, .nav__toggle { font-family: var(--font-text); font-size: 15px; font-weight: 500; text-decoration: none; min-height: var(--tap); display: inline-flex; align-items: center; gap: 8px; }

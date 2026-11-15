@@ -34,8 +34,12 @@
         [{ transform: `translate3d(${from},0,0)` }, { transform: `translate3d(${to},0,0)` }],
         { duration: DUR, easing: EASE, fill: 'forwards' },
       );
-      anim.onfinish = () => { el.style.transform = `translate3d(${to},0,0)`; anim.cancel(); res(); };
-      anim.oncancel = () => res();
+      let done = false;
+      const end = () => { if (done) return; done = true; el.style.transform = `translate3d(${to},0,0)`; res(); };
+      anim.onfinish = () => { end(); anim.cancel(); };
+      anim.oncancel = () => end();
+      // Never let navigation wait on an animation the browser has paused (hidden or throttled tab).
+      window.setTimeout(() => { if (!done) { end(); anim.cancel(); } }, DUR + 250);
     });
   }
 

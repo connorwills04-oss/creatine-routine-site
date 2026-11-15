@@ -18,13 +18,13 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
         <span class="hero__l1">Sharper days.</span>
         <span class="hero__l2"><em>Deeper nights.</em></span>
       </Headline>
+      <p class="hero__copy">A creatine routine in two sticks. One for the morning, one for the evening.</p>
     </div>
     <div class="hero__bottom">
       <div class="hero__cap hero__cap--am">
         <p class="hero__caplabel">{site.formulas.am.label}</p>
         <p class="hero__capformula">{names(site.formulas.am).join(' · ')}</p>
       </div>
-      <p class="hero__copy">A creatine routine in two sticks. One for the morning, one for the evening.</p>
       <div class="hero__cap hero__cap--pm">
         <p class="hero__caplabel">{site.formulas.pm.label}</p>
         <p class="hero__capformula">{names(site.formulas.pm).join(' · ')}</p>
@@ -89,7 +89,7 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
   .hero__cap--pm { justify-self: end; text-align: right; }
   .hero__caplabel { font-size: 15px; font-weight: 600; line-height: 1.2; color: #fff; }
   .hero__capformula { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.35; color: #fff; }
-  .hero__copy { display: none; color: #fff; }
+  .hero__copy { margin-top: 18px; max-width: 30ch; font-size: 17px; line-height: 1.4; color: #fff; }
 
   .hero__top { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
   .hero__can { position: absolute; bottom: calc(var(--pad) + var(--ctazone) + var(--capzone) + var(--cs) * 1.2); line-height: 0; }
@@ -99,7 +99,7 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
   .hero__cta .btn { pointer-events: auto; }
 
   /* the canisters rise into place once, after the line has wiped in */
-  @keyframes hero-can-in { from { transform: translateY(18%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes hero-can-in { from { transform: translateY(14%); } to { transform: none; } }
   html.js-motion .hero__can { animation: hero-can-in 900ms var(--ease-squeeze) 700ms both; }
   html.js-motion .hero__can--pm { animation-delay: 820ms; }
 
@@ -117,17 +117,17 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
   @media (min-width: 900px) {
     /* wide: the copy sits under the first line, captions sit beside the canisters, the button sits between them */
     .hero__copy {
-      display: block; position: absolute; left: var(--edge); margin: 0; max-width: 26ch; font-size: 18px; line-height: 1.4;
-      top: calc(var(--title) * 0.9 + clamp(0px, 1.2svh, 16px) + 22px);
+      position: absolute; left: var(--edge); margin: 0; max-width: 24ch; font-size: 18px; line-height: 1.4;
+      top: calc(var(--title) * 0.9 + clamp(0px, 1.2svh, 16px) + 26px);
     }
     .hero { --capzone: 0px; }
     .hero__bottom { display: block; padding: 0; min-height: 0; }
-    .hero__cap { position: absolute; bottom: calc(var(--pad) + var(--cs) * 1.2); max-width: 18ch; }
+    .hero__cap { position: absolute; bottom: calc(var(--pad) + var(--cs) * 1.2); white-space: nowrap; }
     .hero__cap--am { left: calc(var(--edge) + var(--cs) * 12.5); }
     .hero__cap--pm { right: calc(var(--edge) + var(--cs) * 12.5); }
   }
   @media (max-width: 899px) {
-    .hero { --ctazone: 64px; }
+    .hero { --ctazone: 64px; --capzone: 92px; --cs: clamp(10px, 3.1vw, 16px); --title: clamp(44px, 13.2vw, 96px); }
     .hero__bottom { grid-template-columns: 1fr 1fr; }
     .hero__can--am { left: calc(var(--edge) + var(--cs) * 1.6); }
     .hero__can--pm { right: calc(var(--edge) + var(--cs) * 1.6); }
