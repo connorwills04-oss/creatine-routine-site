@@ -1,13 +1,17 @@
 ---
 /**
- * An unknown that is still to be decided. Pass the bracketed value from src/config/site.ts.
- * On the page it reads "TBA" (or "Price TBA"), quietly marked; the bracketed name stays in the title
- * attribute and data-tbd so every open item can be found with document.querySelectorAll('.tbd').
+ * <Tbd value="[ship date]" /> or <Tbd>[price]</Tbd>
+ * A bracketed value is still unknown: the page reads "TBA" (or "Price TBA"), quietly marked, with the
+ * bracketed name kept in the title attribute and data-tbd so open items can be found with
+ * document.querySelectorAll('.tbd'). A filled-in value renders as plain text.
  */
 interface Props { value?: string }
 const { value } = Astro.props;
 const slot = (await Astro.slots.render('default'))?.trim() ?? '';
 const key = (value ?? slot).trim();
+const unknown = key === '' || /^\[[^\]]+\]$/.test(key);
 const text = key === '[price]' ? 'Price TBA' : 'TBA';
 ---
-<span class="tbd" title={`To be announced: ${key.replace(/[\[\]]/g, '')}`} data-tbd={key}>{text}</span>
+{unknown
+  ? <span class="tbd" title={`To be announced: ${key.replace(/[\[\]]/g, '')}`} data-tbd={key}>{text}</span>
+  : key}

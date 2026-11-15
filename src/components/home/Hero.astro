@@ -1,5 +1,5 @@
 ---
-import { site } from '../../config/site';
+import { site, preordersOpen } from '../../config/site';
 import Nav from '../Nav.astro';
 import Headline from '../Headline.astro';
 import Button from '../Button.astro';
@@ -23,11 +23,11 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
     <div class="hero__bottom">
       <div class="hero__cap hero__cap--am">
         <p class="hero__caplabel">{site.formulas.am.label}</p>
-        <p class="hero__capformula">{names(site.formulas.am).join(' · ')}</p>
+        <p class="hero__capformula">{names(site.formulas.am).map((n) => <span>{n}</span>)}</p>
       </div>
       <div class="hero__cap hero__cap--pm">
         <p class="hero__caplabel">{site.formulas.pm.label}</p>
-        <p class="hero__capformula">{names(site.formulas.pm).join(' · ')}</p>
+        <p class="hero__capformula">{names(site.formulas.pm).map((n) => <span>{n}</span>)}</p>
       </div>
     </div>
   </div>
@@ -35,7 +35,7 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
   <div class="hero__top">
     <div class="hero__can hero__can--am"><Canister kind="am" open size="var(--cs)" turn={28} /></div>
     <div class="hero__can hero__can--pm"><Canister kind="pm" open size="var(--cs)" turn={-28} /></div>
-    <div class="hero__cta"><Button href="/product/">Preorder the starter kit</Button></div>
+    <div class="hero__cta"><Button href="/product/">{preordersOpen ? 'Preorder the starter kit' : "Preorders aren't open yet"}</Button></div>
     <div
       class="hero__handle"
       data-hero-handle
@@ -89,6 +89,7 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
   .hero__cap--pm { justify-self: end; text-align: right; }
   .hero__caplabel { font-size: 15px; font-weight: 600; line-height: 1.2; color: #fff; }
   .hero__capformula { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.35; color: #fff; }
+  .hero__capformula span { display: block; white-space: nowrap; }
   .hero__copy { margin-top: 18px; max-width: 30ch; font-size: 17px; line-height: 1.4; color: #fff; }
 
   .hero__top { position: absolute; inset: 0; z-index: 4; pointer-events: none; }

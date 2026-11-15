@@ -11,8 +11,8 @@ import Tbd from '../Tbd.astro';
       <p class="prose ltest__prose">Every ingredient and its amount is printed on each stick and on the canister. Nothing is hidden in a blend, so you can check the label against what you are taking.</p>
     </div>
     <div class="ltest__right">
-      <Headline as="h3" size="h3">Tested before it ships</Headline>
-      <p class="prose ltest__prose">Each lot goes to an independent lab before it ships. Lab partner: <Tbd value={site.unknowns.labPartner} />. What is tested: <Tbd value="[what is tested]" />.</p>
+      <Headline as="h3" size="h3">Lab testing</Headline>
+      <p class="prose ltest__prose">Lot reports are not published yet. Lab partner: <Tbd value={site.unknowns.labPartner} />. What is tested: <Tbd value={site.unknowns.tested} />.</p>
       <div class="ltest__link"><Button href="/science/" variant="text">Read the science</Button></div>
     </div>
   </div>
