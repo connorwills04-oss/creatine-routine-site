@@ -126,6 +126,7 @@ async function initHero(): Promise<void> {
       start: 'top top',
       end: () => '+=' + Math.round(window.innerHeight * 0.9),
       pin: true,
+      refreshPriority: 1, // measured before the triggers below it, so their positions include the pin distance
       scrub: true,
       anticipatePin: 1,
       invalidateOnRefresh: true,

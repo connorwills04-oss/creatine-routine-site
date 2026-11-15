@@ -124,6 +124,24 @@ function initCanTurn(): void {
   });
 }
 
+/** Home: the routine's day line draws as the section scrolls past, lighting each step as it is reached. */
+function initRoutineLine(): void {
+  const root = document.querySelector<HTMLElement>('[data-routine]');
+  const fill = root?.querySelector<HTMLElement>('[data-routine-fill]');
+  if (!root || !fill) return;
+  const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-routine-step]'));
+  if (prefersReducedMotion()) { steps.forEach((s) => s.classList.add('is-on')); return; }
+  const vertical = () => window.matchMedia('(max-width: 899px)').matches;
+  ScrollTrigger.create({
+    trigger: root, start: 'top 78%', end: 'bottom 55%', scrub: true,
+    onUpdate: (self) => {
+      const p = self.progress;
+      fill.style.transform = vertical() ? `scaleY(${p.toFixed(4)})` : `scaleX(${p.toFixed(4)})`;
+      steps.forEach((s, i) => s.classList.toggle('is-on', p >= i / steps.length + 0.02));
+    },
+  });
+}
+
 export function destroyMotion(): void {
   initToken++;
   cleanups.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
@@ -142,6 +160,7 @@ export function initMotion(): void {
   startLenis();
   void initReveals(token);
   initCanTurn();
+  initRoutineLine();
   ScrollTrigger.refresh();
 }
 

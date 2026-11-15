@@ -1,15 +1,26 @@
 ---
 import Headline from '../Headline.astro';
 import Button from '../Button.astro';
+import Canister from '../Canister.astro';
 ---
 <section class="section section--amber section--xl closing">
   <div class="wrap closing__inner">
-    <Headline as="h2" size="hero" class="closing__title">Sharper days. <em>Deeper nights.</em></Headline>
-    <div class="closing__action"><Button href="/product/" class="closing__btn">Preorders aren't open yet</Button></div>
+    <div class="closing__text">
+      <Headline as="h2" size="hero" class="closing__title">Sharper days. <em>Deeper nights.</em></Headline>
+      <div class="closing__action"><Button href="/product/" class="closing__btn">Preorders aren't open yet</Button></div>
+    </div>
+    <div class="closing__cans" aria-hidden="true" data-can-turn>
+      <Canister kind="am" size="clamp(13px, 2.1vw, 30px)" turn={24} />
+      <Canister kind="pm" size="clamp(13px, 2.1vw, 30px)" turn={-24} />
+    </div>
   </div>
 </section>
 
 <style is:global>
+  .closing__inner { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: clamp(40px, 6vw, 96px); }
+  .closing__text { flex: 7 1 480px; min-width: 0; }
+  .closing__cans { flex: none; display: flex; align-items: flex-end; gap: clamp(44px, 5.5vw, 88px); padding: 0 clamp(24px, 3vw, 56px) 8px; line-height: 0; }
+  .closing .can { --c-edge: #0C0B0A; }
   .closing__title { max-width: 12ch; }
   .closing__action { margin-top: clamp(32px, 5vw, 64px); }
   .btn.closing__btn { background: var(--night); color: var(--paper); }

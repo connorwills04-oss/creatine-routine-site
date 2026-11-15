@@ -16,12 +16,11 @@ import Canister from '../../components/Canister.astro';
 
   <section class="section section--s" style="padding-top:0">
     <div class="wrap story">
-      <div class="story__photo"><PhotoPlaceholder ratio="4 / 5" caption="Photo: founder" /></div>
+      <div class="story__photo" aria-hidden="true" data-can-turn><Canister kind="am" size="clamp(12px, 1.9vw, 26px)" turn={24} /><Canister kind="pm" size="clamp(12px, 1.9vw, 26px)" turn={-24} /></div>
       <div class="story__text">
         <p class="prose">Creatine monohydrate supports muscle when it is taken every day. Most tubs of it end up at the back of a cupboard, used for a week and then forgotten.</p>
         <p class="prose">So the product is a pair of sticks tied to two moments that already exist: breakfast, and the laptop closing at the end of the day. There is nothing new to remember.</p>
-        <p class="prose"><Tbd>[founder story]</Tbd></p>
-        <p class="story__sig"><Tbd>[founder name]</Tbd></p>
+        <!-- OPEN ITEM: founder story and founder name go here once written. -->
       </div>
     </div>
   </section>
@@ -60,7 +59,7 @@ import Canister from '../../components/Canister.astro';
 
 <style>
   .story { display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 96px); }
-  .story__photo { flex: 4 1 260px; max-width: 520px; }
+  .story__photo { flex: 4 1 260px; max-width: 520px; display: flex; justify-content: center; align-items: flex-end; gap: clamp(40px, 5vw, 80px); padding: clamp(24px, 4vw, 56px) 0 clamp(16px, 2vw, 28px); border-bottom: 1px solid var(--line-paper); line-height: 0; }
   .story__text { flex: 7 1 340px; align-self: flex-end; }
   .story__text .prose + .prose { margin-top: 1.1em; }
   .story__sig { margin-top: 1.6em; }

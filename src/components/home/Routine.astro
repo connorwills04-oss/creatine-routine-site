@@ -12,32 +12,45 @@ const steps = [
 <section class="section section--l routine">
   <div class="wrap">
     <Headline as="h2" size="h2" class="routine__title">Two sticks. <em>That's the whole routine.</em></Headline>
-    <ol role="list" class="routine__steps">
-      {steps.map((s) => (
-        <li class="routine__step">
-          <Label class="routine__when">{s.when}</Label>
-          <p class="routine__text">{s.text}</p>
+    <div class="routine__day" data-routine>
+      <div class="routine__track" aria-hidden="true"><span class="routine__fill" data-routine-fill></span></div>
+      <ol role="list" class="routine__steps">
+        {steps.map((s) => (
+          <li class="routine__step" data-routine-step>
+            <span class="routine__dot" aria-hidden="true"></span>
+            <h3 class="routine__when">{s.when}</h3>
+            <p class="routine__text">{s.text}</p>
+          </li>
+        ))}
+        <li class="routine__step" data-routine-step>
+          <span class="routine__dot" aria-hidden="true"></span>
+          <h3 class="routine__when">Pack</h3>
+          <p class="routine__text">Single-serve sticks. Sticks per pack: <Tbd value={site.unknowns.sticksPerPack} />.</p>
         </li>
-      ))}
-      <li class="routine__step">
-        <Label class="routine__when">Pack</Label>
-        <p class="routine__text">Single-serve sticks. Sticks per pack: <Tbd value={site.unknowns.sticksPerPack} />.</p>
-      </li>
-    </ol>
+      </ol>
+    </div>
   </div>
 </section>
 
 <style is:global>
   .routine__title { max-width: 16ch; }
-  .routine__steps { list-style: none; padding: 0; margin: clamp(48px, 7vw, 104px) 0 0; display: flex; flex-wrap: wrap; gap: 40px clamp(20px, 3vw, 48px); align-items: flex-start; }
-  .routine__step { border-top: 1px solid var(--ink); padding-top: 16px; flex: 1 1 240px; }
-  .routine__when { margin-bottom: 36px; }
-  .routine__text { font-family: var(--font-text); font-size: clamp(19px, 1.5vw, 24px); line-height: 1.3; font-weight: 400; color: var(--ink); }
-  @media (min-width: 1000px) {
-    .routine__steps { flex-wrap: nowrap; }
-    .routine__step:nth-child(1) { flex: 1.25 1 0; margin-top: 0; }
-    .routine__step:nth-child(2) { flex: 0.85 1 0; margin-top: 64px; }
-    .routine__step:nth-child(3) { flex: 1.1 1 0; margin-top: 24px; }
-    .routine__step:nth-child(4) { flex: 1.5 1 0; margin-top: 112px; }
+  .routine__day { position: relative; margin-top: clamp(56px, 7vw, 112px); }
+  /* the day as one line: a hairline with an amber fill that draws as the section scrolls past */
+  .routine__track { position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: var(--line-paper); overflow: hidden; }
+  .routine__fill { position: absolute; inset: 0; background: var(--amber); transform: scaleX(1); transform-origin: left center; }
+  html.js-motion .routine__fill { transform: scaleX(0); }
+  .routine__steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 48px clamp(20px, 3vw, 48px); }
+  .routine__step { position: relative; padding-top: 40px; }
+  .routine__dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; background: var(--paper); border: 2px solid var(--ink); transition: background-color 150ms var(--ease-standard), border-color 150ms var(--ease-standard); }
+  .routine__step.is-on .routine__dot, html:not(.js-motion) .routine__dot { background: var(--amber); border-color: var(--amber); }
+  .routine__when { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 3.2vw, 48px); line-height: 1; letter-spacing: var(--track-display); }
+  .routine__text { margin-top: 14px; max-width: 26ch; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.4; color: var(--ink-body); }
+  @media (max-width: 899px) {
+    /* stacked: the line runs down the left edge instead */
+    .routine__track { left: 5px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+    .routine__fill { transform-origin: center top; }
+    html.js-motion .routine__fill { transform: scaleY(0); }
+    .routine__steps { grid-template-columns: 1fr; gap: 40px; }
+    .routine__step { padding: 0 0 0 36px; }
   }
 </style>
