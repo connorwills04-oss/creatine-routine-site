@@ -14,7 +14,7 @@ const { am, pm } = site.formulas;
     <div class="wrap sci-intro__grid">
       <Headline as="h1" size="h1" class="sci-intro__h">What's in the sticks, <em>and why.</em></Headline>
       <p class="prose sci-intro__p">
-        {brandLabel} is two sticks: one for the morning, one for the evening. This page explains what is in each, why it is there, and where the research is settled and where it is not.
+        {brandLabel} is two sticks: one for the morning, one for the night. This page explains what is in each, why it is there, and where the research is settled and where it is not.
       </p>
     </div>
   </section>
@@ -33,17 +33,18 @@ const { am, pm } = site.formulas;
         <SourceNote />
       </ContentRow>
 
-      <ContentRow title="L-theanine, mornings">
-        <p class="prose">The morning stick contains <Tbd value={am.ingredients[1].dose} /> of L-theanine, an amino acid found in tea.</p>
+      <ContentRow title="Caffeine and L-theanine, mornings">
+        <p class="prose">The morning stick contains <Tbd value={am.ingredients[1].dose} /> of caffeine, about as much as a cup of coffee, and <Tbd value={am.ingredients[2].dose} /> of L-theanine, an amino acid found in tea. The night stick has no caffeine.</p>
+        <SourceNote />
       </ContentRow>
 
-      <ContentRow title="Magnesium, evenings">
-        <p class="prose">The evening stick uses magnesium bisglycinate, <Tbd value={pm.ingredients[1].dose} />. Magnesium supports muscle and nerve function.</p>
+      <ContentRow title="Magnesium, nights">
+        <p class="prose">The night stick uses magnesium bisglycinate, <Tbd value={pm.ingredients[1].dose} />. Magnesium supports muscle and nerve function.</p>
         <SourceNote />
       </ContentRow>
 
       <ContentRow title="Two sticks instead of one scoop">
-        <p class="prose">Splitting the day's creatine across a morning stick and an evening stick is about making the habit easy to keep. Each stick is tied to a moment that already happens, breakfast and the end of the working day, and we are not claiming the split does anything physiological.</p>
+        <p class="prose">Each stick carries <Tbd value={am.ingredients[0].dose} /> of creatine monohydrate, so the two together make 10 g a day. Splitting the day across a morning stick and a night stick is about making the habit easy to keep. Each stick is tied to a moment that already happens, breakfast and the end of the day, and we are not claiming the split does anything physiological.</p>
       </ContentRow>
       <div class="crow-end"></div>
     </div>
@@ -85,7 +86,7 @@ const { am, pm } = site.formulas;
       <div class="lot__copy">
         <Headline as="h2" size="h2">Look up <em>your lot.</em></Headline>
         <p class="prose" style="margin-top:1.4em">
-          Each canister carries a lot number. Test reports by lot will be published here, from <Tbd value={site.unknowns.labPartner} />, covering <Tbd value={site.unknowns.tested} />.
+          Each stick and jar label carries a lot number. Test reports by lot will be published here, from <Tbd value={site.unknowns.labPartner} />, covering <Tbd value={site.unknowns.tested} />.
         </p>
       </div>
       <form class="lot__form" novalidate autocomplete="off" data-lot-form>
@@ -101,7 +102,7 @@ const { am, pm } = site.formulas;
 
   <section class="section section--m sci-close">
     <div class="wrap sci-close__in">
-      <p class="prose">Two sticks, one routine, every label printed in full.</p>
+      <p class="prose">Two sticks, one loop, every label printed in full.</p>
       <Button href="/product/">Preorders aren't open yet</Button>
     </div>
   </section>

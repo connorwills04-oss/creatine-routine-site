@@ -3,13 +3,33 @@ import { site, preordersOpen } from '../../config/site';
 import Nav from '../Nav.astro';
 import Headline from '../Headline.astro';
 import Button from '../Button.astro';
-import Canister from '../Canister.astro';
-
-const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients.map((i) => i.name);
+import Jar from '../Jar.astro';
+/**
+ * Home hero: "the loop". A 24-hour dial (noon at the top, midnight at the bottom).
+ * The amber dot laps the dial once on load and settles on the morning mark. Scrolling carries it
+ * clockwise through the day to the night mark, the amber arc fills in behind it, and night opens
+ * out from the centre of the dial until the hero is fully night. Script: src/scripts/home/hero.ts.
+ */
+const { am, pm } = site.formulas;
+const angle = (h: number) => ((h - 12) / 24) * 360;
+const a0 = angle(site.times.am);
+const a1 = angle(site.times.pm);
+const pt = (deg: number, r: number) => {
+  const t = (deg * Math.PI) / 180;
+  return { x: +(50 + r * Math.sin(t)).toFixed(3), y: +(50 - r * Math.cos(t)).toFixed(3) };
+};
+const ticks = Array.from({ length: 24 }, (_, h) => {
+  const major = h % 6 === 0;
+  return { a: pt(angle(h), 46), b: pt(angle(h), major ? 42.6 : 44.4), major };
+});
+const fmt = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
+const amMark = pt(a0, 51.5);
+const pmMark = pt(a1, 52);
+const names = (f: { ingredients: readonly { name: string }[] }) =>
+  f.ingredients.map((i) => i.name.replace(' monohydrate', '').toLowerCase()).join(', ');
 ---
-<section class="hero" data-hero aria-label="Sharper days. Deeper nights.">
+<section class="hero" data-hero data-a0={a0} data-a1={a1} style={`--a:${a0}deg;--a0:${a0}deg`} aria-label={site.tagline}>
   <div class="hero__night" aria-hidden="true"></div>
-  <div class="hero__line" aria-hidden="true"></div>
 
   <div class="hero__blend">
     <Nav tone="blend" />
@@ -18,120 +38,117 @@ const names = (f: { ingredients: readonly { name: string }[] }) => f.ingredients
         <span class="hero__l1">Sharper days.</span>
         <span class="hero__l2"><em>Deeper nights.</em></span>
       </Headline>
-      <p class="hero__copy">A creatine routine in two sticks. One for the morning, one for the evening.</p>
+      <p class="hero__copy">Two sticks a day, on a loop. One in the morning, one at night.</p>
+      <dl class="hero__legend">
+        <div><dt>{fmt(site.times.am)} · {am.label}</dt><dd>{names(am)}</dd></div>
+        <div><dt>{fmt(site.times.pm)} · {pm.label}</dt><dd>{names(pm)}</dd></div>
+      </dl>
     </div>
-    <div class="hero__bottom">
-      <div class="hero__cap hero__cap--am">
-        <p class="hero__caplabel">{site.formulas.am.label}</p>
-        <p class="hero__capformula">{names(site.formulas.am).map((n) => <span>{n}</span>)}</p>
-      </div>
-      <div class="hero__cap hero__cap--pm">
-        <p class="hero__caplabel">{site.formulas.pm.label}</p>
-        <p class="hero__capformula">{names(site.formulas.pm).map((n) => <span>{n}</span>)}</p>
-      </div>
+    <div class="hero__dial" aria-hidden="true">
+      <svg viewBox="0 0 100 100" class="hero__ring">
+        <circle class="hero__track" cx="50" cy="50" r="46" pathLength="100" />
+        {ticks.map((t) => <line class:list={['hero__tick', t.major && 'hero__tick--major']} x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} />)}
+        <text class="hero__hour" x="50" y="10.6">noon</text>
+        <text class="hero__hour" x="50" y="91.6">midnight</text>
+        <text class="hero__mark hero__mark--am" x={amMark.x} y={amMark.y}>AM</text>
+        <text class="hero__mark hero__mark--pm" x={pmMark.x} y={pmMark.y}>PM</text>
+      </svg>
     </div>
   </div>
 
   <div class="hero__top">
-    <div class="hero__can hero__can--am"><Canister kind="am" open size="var(--cs)" turn={28} /></div>
-    <div class="hero__can hero__can--pm"><Canister kind="pm" open size="var(--cs)" turn={-28} /></div>
-    <div class="hero__cta"><Button href="/product/">{preordersOpen ? 'Preorder the starter kit' : "Preorders aren't open yet"}</Button></div>
-    <div
-      class="hero__handle"
-      data-hero-handle
-      role="slider"
-      tabindex="0"
-      aria-label="Day and night split"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow="50"
-      aria-orientation="horizontal"
-    >
-      <span class="hero__thumb" aria-hidden="true"></span>
+    <div class="hero__dial">
+      <svg viewBox="0 0 100 100" class="hero__ring" aria-hidden="true">
+        <circle class="hero__arc" cx="50" cy="50" r="46" pathLength="360" data-hero-arc />
+      </svg>
+      <div class="hero__orbit" aria-hidden="true"><span class="hero__dot"></span></div>
+      <div class="hero__jars" aria-hidden="true">
+        <Jar kind="am" open size="var(--cs)" turn={-20} />
+        <Jar kind="pm" open size="var(--cs)" turn={20} />
+      </div>
     </div>
+    <div class="hero__cta"><Button href="/product/">{preordersOpen ? 'Preorder the starter kit' : "Preorders aren't open yet"}</Button></div>
   </div>
 </section>
 
 <style is:global>
   .hero {
-    --s: 0.5;
     --edge: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
-    --cs: clamp(9px, min(1.9vw, 2.35svh), 27px);
-    --pad: clamp(20px, 3.4svh, 40px);
-    --capzone: 64px;                         /* room under the canisters for their captions */
-    --ctazone: 0px;                          /* extra room for the button on narrow screens */
-    --pos: calc(22px + (100% - 44px) * var(--s));
-    --title: clamp(44px, min(10.6vw, 17.5svh), 168px);
+    --D: min(76svh, 46vw, 760px);
+    --T: calc(72px + (100svh - 72px - var(--D)) / 2 - 8px);
+    --L: calc(100% - var(--edge) - var(--D));
+    --cs: calc(var(--D) / 30);
+    --nr: 0px;
+    --title: clamp(44px, min(7.6vw, 13.4svh), 132px);
     position: relative; isolation: isolate; overflow: hidden;
     display: flex; flex-direction: column;
     height: 100svh; min-height: 620px;
     background: var(--paper); color: var(--ink);
   }
-  html.js-motion .hero { --s: 1; } /* no flash before the wipe: starts all day */
-  .hero__night { position: absolute; z-index: 1; top: 0; bottom: 0; left: var(--pos); right: 0; background: var(--night); }
-  .hero__line { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--amber); }
+  .hero__night {
+    position: absolute; inset: 0; z-index: 1; background: var(--night);
+    clip-path: circle(var(--nr) at calc(var(--L) + var(--D) / 2) calc(var(--T) + var(--D) / 2));
+  }
 
-  .hero__blend {
-    position: relative; z-index: 3; flex: 1; display: flex; flex-direction: column;
-    mix-blend-mode: difference; color: #fff;
-  }
-  .hero__head { position: relative; padding: clamp(0px, 1.2svh, 16px) var(--edge) 0; }
-  .hero .hero__title { position: relative; font-size: var(--title); line-height: 0.9; letter-spacing: -0.035em; color: #fff; text-wrap: initial; }
+  .hero__blend { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; mix-blend-mode: difference; color: #fff; }
+  .hero__head { position: relative; padding: clamp(8px, 2svh, 28px) var(--edge) 0; max-width: calc(var(--L) + 6vw); }
+  .hero .hero__title { font-size: var(--title); line-height: 0.92; letter-spacing: -0.035em; color: #fff; text-wrap: initial; }
   .hero__l1, .hero__l2 { display: block; }
-  .hero__l1 { text-align: left; }
-  .hero__l2 { text-align: right; }
-  .hero__bottom {
-    margin-top: auto; padding: 0 var(--edge) calc(var(--pad) + var(--ctazone));
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 16px;
-    min-height: var(--capzone);
-  }
-  .hero__cap--am { justify-self: start; }
-  .hero__cap--pm { justify-self: end; text-align: right; }
-  .hero__caplabel { font-size: 15px; font-weight: 600; line-height: 1.2; color: #fff; }
-  .hero__capformula { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.35; color: #fff; }
-  .hero__capformula span { display: block; white-space: nowrap; }
-  .hero__copy { margin-top: 18px; max-width: 30ch; font-size: 17px; line-height: 1.4; color: #fff; }
+  .hero__copy { margin-top: clamp(18px, 3svh, 32px); max-width: 26ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.4; color: #fff; }
+  .hero__legend { margin: clamp(20px, 3.4svh, 40px) 0 0; display: grid; gap: 14px; max-width: 34ch; }
+  .hero__legend div { border-top: 1px solid #fff; padding-top: 10px; }
+  .hero__legend dt { font-size: 15px; font-weight: 600; line-height: 1.2; }
+  .hero__legend dd { margin: 3px 0 0; font-size: 14px; font-weight: 500; line-height: 1.35; }
+
+  .hero__dial { position: absolute; left: var(--L); top: var(--T); width: var(--D); height: var(--D); }
+  .hero__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .hero__track { fill: none; stroke: #fff; stroke-width: 0.32; }
+  .hero__tick { stroke: #fff; stroke-width: 0.32; }
+  .hero__tick--major { stroke-width: 0.6; }
+  .hero__hour { fill: #fff; font-family: var(--font-text); font-size: 2.3px; font-weight: 500; text-anchor: middle; }
+  .hero__mark { fill: #fff; font-family: var(--font-display); font-size: 4.4px; text-anchor: middle; dominant-baseline: middle; letter-spacing: -0.03em; }
+  .hero__mark--am { text-anchor: end; }
+  .hero__mark--pm { font-style: italic; text-anchor: start; }
+  html.js-motion .hero__track { stroke-dasharray: 100; animation: hero-draw 1400ms var(--ease-wipe) 150ms both; }
+  @keyframes hero-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 
   .hero__top { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-  .hero__can { position: absolute; bottom: calc(var(--pad) + var(--ctazone) + var(--capzone) + var(--cs) * 1.2); line-height: 0; }
-  .hero__can--am { left: calc(var(--edge) + var(--cs) * 2.2); }
-  .hero__can--pm { right: calc(var(--edge) + var(--cs) * 2.2); }
-  .hero__cta { position: absolute; left: 0; right: 0; bottom: var(--pad); display: flex; justify-content: center; padding-inline: var(--gutter); }
+  /* the day so far: an amber arc from the morning mark to the dot */
+  .hero__arc {
+    fill: none; stroke: var(--amber); stroke-width: 1.1; stroke-linecap: round;
+    stroke-dasharray: var(--arc, 0) 360; transform-origin: 50% 50%; transform: rotate(calc(var(--a0) - 90deg));
+  }
+  .hero__orbit { position: absolute; inset: 0; transform: rotate(var(--a)); }
+  .hero__dot {
+    position: absolute; left: 50%; top: 4%; width: clamp(16px, 2.6%, 24px); aspect-ratio: 1; border-radius: 50%;
+    background: var(--amber); transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 clamp(4px, 0.8%, 7px) var(--paper);
+  }
+  .hero.is-night .hero__dot { box-shadow: 0 0 0 clamp(4px, 0.8%, 7px) var(--night); }
+  .hero__jars {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -46%);
+    display: flex; align-items: flex-end; gap: calc(var(--cs) * 2.6);
+  }
+  @keyframes hero-jar-in { from { transform: translateY(12%); opacity: 0; } to { transform: none; opacity: 1; } }
+  html.js-motion .hero__jars .jar { animation: hero-jar-in 900ms var(--ease-squeeze) 600ms both; }
+  html.js-motion .hero__jars .jar--pm { animation-delay: 720ms; }
+  .hero__cta { position: absolute; left: var(--edge); bottom: clamp(24px, 5svh, 56px); }
   .hero__cta .btn { pointer-events: auto; }
 
-  /* the canisters rise into place once, after the line has wiped in */
-  @keyframes hero-can-in { from { transform: translateY(14%); } to { transform: none; } }
-  html.js-motion .hero__can { animation: hero-can-in 900ms var(--ease-squeeze) 700ms both; }
-  html.js-motion .hero__can--pm { animation-delay: 820ms; }
-
-  .hero__handle {
-    position: absolute; top: 88px; bottom: 0; left: var(--pos); width: 44px; margin-left: -22px;
-    pointer-events: none; touch-action: pan-y; display: grid; place-items: center;
-  }
-  .hero__handle:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
-  .hero__thumb { display: none; width: 14px; height: 64px; background: var(--amber); border-radius: var(--r-button); }
-  @media (hover: none), (pointer: coarse) {
-    .hero__handle { pointer-events: auto; }
-    .hero__thumb { display: block; }
-  }
-
-  @media (min-width: 900px) {
-    /* wide: the copy sits under the first line, captions sit beside the canisters, the button sits between them */
-    .hero__copy {
-      position: absolute; left: var(--edge); margin: 0; max-width: 24ch; font-size: 18px; line-height: 1.4;
-      top: calc(var(--title) * 0.9 + clamp(0px, 1.2svh, 16px) + 26px);
-    }
-    .hero { --capzone: 0px; }
-    .hero__bottom { display: block; padding: 0; min-height: 0; }
-    .hero__cap { position: absolute; bottom: calc(var(--pad) + var(--cs) * 1.2); white-space: nowrap; }
-    .hero__cap--am { left: calc(var(--edge) + var(--cs) * 12.5); }
-    .hero__cap--pm { right: calc(var(--edge) + var(--cs) * 12.5); }
-  }
   @media (max-width: 899px) {
-    .hero { --ctazone: 64px; --capzone: 92px; --cs: clamp(10px, 3.1vw, 16px); --title: clamp(44px, 13.2vw, 96px); }
-    .hero__bottom { grid-template-columns: 1fr 1fr; }
-    .hero__can--am { left: calc(var(--edge) + var(--cs) * 1.6); }
-    .hero__can--pm { right: calc(var(--edge) + var(--cs) * 1.6); }
+    .hero {
+      --D: min(84vw, 44svh);
+      --L: calc(50% - var(--D) / 2);
+      --T: calc(100svh - var(--D) - 104px);
+      --title: clamp(40px, 12.4vw, 88px);
+    }
+    .hero__head { max-width: none; }
+    .hero__copy { font-size: 17px; margin-top: 14px; }
+    .hero__legend { display: none; }
+    .hero__cta { left: 0; right: 0; bottom: 28px; display: flex; justify-content: center; padding-inline: var(--gutter); }
+  }
+  @media (max-width: 899px) and (max-height: 700px) {
+    .hero { --D: min(70vw, 36svh); }
   }
 </style>
 <script>

@@ -113,7 +113,7 @@ async function initReveals(token: number): Promise<void> {
   window.clearTimeout(safety);
 }
 
-/** Canisters outside the hero turn slowly as their section scrolls past (scrubbed, transform only). */
+/** Jars outside the hero turn slowly as their section scrolls past (scrubbed, transform only). */
 function initCanTurn(): void {
   if (prefersReducedMotion()) return;
   document.querySelectorAll<HTMLElement>('[data-can-turn]').forEach((el) => {
@@ -124,20 +124,19 @@ function initCanTurn(): void {
   });
 }
 
-/** Home: the routine's day line draws as the section scrolls past, lighting each step as it is reached. */
-function initRoutineLine(): void {
+/** Home: the routine's loop draws as the section scrolls past, lighting each moment as the ring reaches it. */
+function initRoutineLoop(): void {
   const root = document.querySelector<HTMLElement>('[data-routine]');
-  const fill = root?.querySelector<HTMLElement>('[data-routine-fill]');
+  const fill = root?.querySelector<SVGElement>('[data-routine-fill]');
   if (!root || !fill) return;
-  const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-routine-step]'));
-  if (prefersReducedMotion()) { steps.forEach((s) => s.classList.add('is-on')); return; }
-  const vertical = () => window.matchMedia('(max-width: 899px)').matches;
+  const marks = Array.from(root.querySelectorAll<HTMLElement | SVGElement>('[data-routine-step], [data-routine-node]'));
+  if (prefersReducedMotion()) { marks.forEach((m) => m.classList.add('is-on')); return; }
   ScrollTrigger.create({
-    trigger: root, start: 'top 78%', end: 'bottom 55%', scrub: true,
+    trigger: root, start: 'top 70%', end: 'bottom 45%', scrub: true,
     onUpdate: (self) => {
       const p = self.progress;
-      fill.style.transform = vertical() ? `scaleY(${p.toFixed(4)})` : `scaleX(${p.toFixed(4)})`;
-      steps.forEach((s, i) => s.classList.toggle('is-on', p >= i / steps.length + 0.02));
+      fill.style.strokeDashoffset = (100 - p * 100).toFixed(2);
+      marks.forEach((m) => m.classList.toggle('is-on', p >= Number(m.dataset.at ?? 0) - 0.001 && p > 0.005));
     },
   });
 }
@@ -160,7 +159,7 @@ export function initMotion(): void {
   startLenis();
   void initReveals(token);
   initCanTurn();
-  initRoutineLine();
+  initRoutineLoop();
   ScrollTrigger.refresh();
 }
 

@@ -1,36 +1,52 @@
 ---
-import { site } from '../../config/site';
+import { site, preordersOpen } from '../../config/site';
 import Headline from '../Headline.astro';
 import Label from '../Label.astro';
 import Button from '../Button.astro';
 import Tbd from '../Tbd.astro';
-import Canister from '../Canister.astro';
+import Jar from '../Jar.astro';
+/** Kit, then refills: how the orders arrive, drawn as three stops on a line that bends back on itself. */
+const stops = [
+  { n: 'Order one', title: 'The starter kit', text: site.kit.firstOrder },
+  { n: 'Order two', title: 'Refill + jars', text: site.kit.secondOrder },
+  { n: 'Every month after', title: 'Refill', text: site.kit.after },
+];
 ---
 <section class="section section--l kit">
   <div class="wrap">
-    <Headline as="h2" size="h2" class="kit__title">Start with the kit. <em>Keep it going with the refill.</em></Headline>
+    <Headline as="h2" size="h2" class="kit__title">Start with the kit. <em>Then it loops.</em></Headline>
+    <ol role="list" class="kit__stops">
+      {stops.map((s, i) => (
+        <li class:list={['kit__stop', i === 2 && 'kit__stop--loop']}>
+          <Label>{s.n}</Label>
+          <h3 class="kit__stoptitle">{s.title}</h3>
+          <p class="kit__text">{s.text}</p>
+          {i === 2 && (
+            <svg class="kit__back" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M30 8 A14 14 0 1 1 12 9" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M7 4 L13 9 L7 14" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          )}
+        </li>
+      ))}
+    </ol>
     <div class="kit__grid">
       <article class="kit__card kit__card--kit">
         <div class="kit__body">
           <Headline as="h3" size="h3">The starter kit</Headline>
-          <p class="kit__text">Both canisters. Single-serve sticks.</p>
+          <p class="kit__text">Morning and night sticks, a month of each. Two glass jars follow with your first refill.</p>
           <p class="kit__text">Sticks per pack: <Tbd value={site.unknowns.sticksPerPack} />.</p>
-          <p class="kit__text">Packaging colors: <Tbd value={site.unknowns.packagingColors} />.</p>
-          <p class="kit__price"><span data-shopify-price="kit"><Tbd value="[price]" /></span></p>
+          <dl class="kit__prices">
+            <div><dt>Monthly</dt><dd data-shopify-price="kit"><Tbd value={site.pricing.monthly} /></dd></div>
+            <div><dt>Three months, paid up front</dt><dd><Tbd value={site.pricing.prepay3} /></dd></div>
+          </dl>
           <div class="kit__action"><Button href="/product/">See the starter kit</Button></div>
-          <Label class="kit__ship">Preorders aren't open yet. Ship date: <Tbd value={site.unknowns.shipDate} />.</Label>
+          <Label class="kit__ship">{preordersOpen ? 'Preorders are open.' : "Preorders aren't open yet."} Ship date: <Tbd value={site.unknowns.shipDate} />.</Label>
         </div>
         <div class="kit__cans" aria-hidden="true" data-can-turn>
-          <Canister kind="am" open size="clamp(12px, 1.6vw, 23px)" turn={26} />
-          <Canister kind="pm" open size="clamp(12px, 1.6vw, 23px)" turn={-26} />
+          <Jar kind="am" open size="clamp(12px, 1.6vw, 23px)" turn={-20} />
+          <Jar kind="pm" open size="clamp(12px, 1.6vw, 23px)" turn={20} />
         </div>
-      </article>
-      <article class="kit__card kit__card--refill">
-        <Headline as="h3" size="h3">The refill</Headline>
-        <p class="kit__text">Same routine. New month.</p>
-        <p class="kit__text">Same sticks as the kit. Refills aren't on sale yet.</p>
-        <p class="kit__price"><span data-shopify-price="refill"><Tbd value="[price]" /></span></p>
-        <div class="kit__action"><Button href="/product/" variant="text">See the refill</Button></div>
       </article>
     </div>
   </div>
@@ -38,17 +54,29 @@ import Canister from '../Canister.astro';
 
 <style is:global>
   .kit__title { max-width: 18ch; }
-  .kit__grid { margin-top: clamp(40px, 6vw, 80px); display: flex; flex-wrap: wrap; gap: clamp(16px, 2vw, 28px); align-items: flex-end; }
+  .kit__stops { list-style: none; padding: 0; margin: clamp(40px, 6vw, 80px) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
+  .kit__stop { position: relative; padding: 24px clamp(16px, 2.4vw, 40px) 8px 0; }
+  .kit__stop::before { content: ''; position: absolute; left: 0; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  .kit__stop:first-child::before { background: var(--amber); border-color: var(--amber); }
+  .kit__stoptitle { margin-top: 8px; font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 2.6vw, 38px); line-height: 1; letter-spacing: var(--track-display); }
+  .kit__back { position: absolute; right: 0; top: -20px; width: 40px; height: 40px; color: var(--ink); background: var(--paper); }
+  .kit__grid { margin-top: clamp(40px, 6vw, 80px); }
   .kit__card { border-radius: var(--r-card); padding: clamp(24px, 3.4vw, 56px); }
-  .kit__card--kit { flex: 7 1 520px; background: var(--night); color: var(--on-night); display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between; min-height: 420px; }
-  .kit__card--kit .kit__body { flex: 1 1 260px; display: flex; flex-direction: column; align-items: flex-start; }
+  .kit__card--kit { background: var(--night); color: var(--on-night); display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between; min-height: 420px; }
+  .kit__card--kit .kit__body { flex: 1 1 300px; display: flex; flex-direction: column; align-items: flex-start; }
   .kit__card--kit .label { color: var(--on-night-2); }
-  .kit__card--refill { flex: 5 1 320px; background: var(--white); border: 1px solid var(--line-paper); display: flex; flex-direction: column; align-items: flex-start; }
-  .kit__text { margin-top: 16px; max-width: 34ch; }
+  .kit__text { margin-top: 12px; max-width: 36ch; color: var(--ink-body); }
   .kit__card--kit .kit__text { color: var(--on-night-2); }
-  .kit__card--refill .kit__text { color: var(--ink-body); }
-  .kit__price { margin-top: 24px; font-family: var(--font-display); font-size: clamp(32px, 3vw, 44px); line-height: 1; }
-  .kit__action { margin-top: 24px; }
+  .kit__prices { margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 16px 48px; }
+  .kit__prices dt { font-size: var(--fs-small); color: var(--on-night-2); font-weight: 500; }
+  .kit__prices dd { margin: 6px 0 0; font-family: var(--font-display); font-size: clamp(30px, 2.8vw, 42px); line-height: 1; }
+  .kit__action { margin-top: 28px; }
   .kit__ship { margin-top: 16px; }
-  .kit__cans { display: flex; align-items: flex-end; gap: clamp(44px, 5vw, 80px); flex: none; padding: 0 clamp(24px, 3vw, 48px) 12px; }
+  .kit__cans { display: flex; align-items: flex-end; gap: clamp(32px, 4vw, 64px); flex: none; padding: 0 clamp(24px, 3vw, 48px) 12px; }
+  @media (max-width: 760px) {
+    .kit__stops { grid-template-columns: 1fr; border-top: 0; border-left: 2px solid var(--ink); margin-left: 7px; }
+    .kit__stop { padding: 0 0 28px 28px; }
+    .kit__stop::before { left: -8px; top: 2px; }
+    .kit__back { right: auto; left: -21px; top: auto; bottom: -24px; }
+  }
 </style>

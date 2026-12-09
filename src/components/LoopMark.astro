@@ -1,0 +1,18 @@
+---
+/**
+ * The Loop mark: a ring (the day) with the amber dot (you, on it) riding the ring.
+ * Sized in em so it follows the surrounding font-size. Decorative: always aria-hidden.
+ * Props: mono  draw the dot in currentColor (use inside mix-blend-mode layers, where amber would shift hue)
+ */
+interface Props { mono?: boolean; class?: string }
+const { mono = false, class: cls } = Astro.props;
+---
+<svg class:list={['loopmark', mono && 'loopmark--mono', cls]} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <circle cx="16" cy="16" r="11.5" fill="none" stroke="currentColor" stroke-width="3" />
+  <circle class="loopmark__dot" cx="24.13" cy="7.87" r="4.6" />
+</svg>
+<style is:global>
+  .loopmark { display: inline-block; width: 0.82em; height: 0.82em; flex: none; overflow: visible; }
+  .loopmark__dot { fill: var(--amber); }
+  .loopmark--mono .loopmark__dot { fill: currentColor; }
+</style>

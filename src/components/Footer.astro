@@ -1,14 +1,15 @@
 ---
 import { site, brandLabel } from '../config/site';
 import { u } from '../lib/url';
+import LoopMark from './LoopMark.astro';
 /** Site footer on night. Content comes from src/config/site.ts, including the FDA disclaimer. */
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer" data-footer>
   <div class="wrap site-footer__top">
     <div class="site-footer__id">
-      <a class="site-footer__word display" href={u('/')}>{brandLabel}</a>
-      <p class="site-footer__desc">{site.brand.descriptor}</p>
+      <a class="site-footer__word display" href={u('/')}><LoopMark /><span>{brandLabel}</span></a>
+      <p class="site-footer__desc">{site.loopLine} {site.brand.descriptor[0].toUpperCase() + site.brand.descriptor.slice(1)}.</p>
     </div>
     <nav class="site-footer__cols" aria-label="Footer">
       <div>
@@ -43,7 +44,7 @@ const year = new Date().getFullYear();
   .site-footer { background: var(--night); color: var(--on-night); padding-block: var(--pad-s) 40px; }
   .site-footer__top { display: flex; flex-wrap: wrap; gap: 56px 8vw; justify-content: space-between; padding-bottom: var(--pad-s); }
   .site-footer__id { flex: 999 1 320px; }
-  .site-footer__word { display: inline-block; font-size: var(--fs-h2); text-decoration: none; }
+  .site-footer__word { display: inline-flex; align-items: center; gap: 0.28em; font-size: var(--fs-h2); text-decoration: none; }
   .site-footer__desc { margin-top: 12px; color: var(--on-night-2); font-weight: 500; font-size: var(--fs-small); }
   .site-footer__cols { flex: 1 1 360px; display: flex; flex-wrap: wrap; gap: 40px 56px; }
   .site-footer__h { font-family: var(--font-text); font-size: var(--fs-small); font-weight: 500; color: var(--on-night-2); margin-bottom: 8px; }

@@ -1,56 +1,87 @@
 ---
 import Headline from '../Headline.astro';
-import Label from '../Label.astro';
-import Tbd from '../Tbd.astro';
 import { site } from '../../config/site';
+/**
+ * The routine as a loop: four moments on a 24 h ring (noon at the top). The amber ring draws as the
+ * section scrolls past and each moment lights when the ring reaches it (src/scripts/motion.ts, initRoutineLoop).
+ */
+const { am, pm } = site.formulas;
+const angle = (h: number) => ((h - 12) / 24) * 360;
+const a0 = angle(site.times.am);
+const list = (f: typeof am | typeof pm) => f.ingredients.map((i) => i.name.replace(' monohydrate', '').toLowerCase());
+const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const steps = [
-  { when: 'Morning', text: 'Stir the morning stick into water with breakfast.' },
-  { when: 'Day', text: 'Get on with it. Nothing to carry, nothing to remember.' },
-  { when: 'Evening', text: 'Stir the evening stick into water later in the day.' },
-];
+  { h: site.times.am, when: 'Morning', text: `${am.label}, stirred into water with breakfast. ${cap(and(list(am)))}.` },
+  { h: 13, when: 'Day', text: 'Get on with it. Nothing to carry, nothing to remember.' },
+  { h: site.times.pm, when: 'Night', text: `${pm.label}, stirred into water after dinner. ${cap(and(list(pm)))}.` },
+  { h: 26, when: 'Sleep', text: 'And tomorrow the loop starts again.' },
+].map((s, i) => {
+  const a = angle(s.h);
+  const t = (a * Math.PI) / 180;
+  return { ...s, n: i + 1, at: ((a - a0) / 360).toFixed(4), x: (50 + 40 * Math.sin(t)).toFixed(2), y: (50 - 40 * Math.cos(t)).toFixed(2) };
+});
 ---
 <section class="section section--l routine">
-  <div class="wrap">
-    <Headline as="h2" size="h2" class="routine__title">Two sticks. <em>That's the whole routine.</em></Headline>
-    <div class="routine__day" data-routine>
-      <div class="routine__track" aria-hidden="true"><span class="routine__fill" data-routine-fill></span></div>
+  <div class="wrap routine__grid" data-routine>
+    <div class="routine__copy">
+      <Headline as="h2" size="h2" class="routine__title">Two sticks. <em>One loop.</em></Headline>
       <ol role="list" class="routine__steps">
         {steps.map((s) => (
-          <li class="routine__step" data-routine-step>
-            <span class="routine__dot" aria-hidden="true"></span>
-            <h3 class="routine__when">{s.when}</h3>
-            <p class="routine__text">{s.text}</p>
+          <li class="routine__step" data-routine-step data-at={s.at}>
+            <span class="routine__n" aria-hidden="true">{s.n}</span>
+            <div>
+              <h3 class="routine__when">{s.when}</h3>
+              <p class="routine__text">{s.text}</p>
+            </div>
           </li>
         ))}
-        <li class="routine__step" data-routine-step>
-          <span class="routine__dot" aria-hidden="true"></span>
-          <h3 class="routine__when">Pack</h3>
-          <p class="routine__text">Single-serve sticks. Sticks per pack: <Tbd value={site.unknowns.sticksPerPack} />.</p>
-        </li>
       </ol>
+    </div>
+    <div class="routine__ringwrap" aria-hidden="true">
+      <svg class="routine__ring" viewBox="0 0 100 100" style={`--a0:${a0}deg`}>
+        <circle class="routine__track" cx="50" cy="50" r="40" />
+        <circle class="routine__fill" cx="50" cy="50" r="40" pathLength="100" data-routine-fill />
+        {steps.map((s) => (
+          <g class="routine__node" data-routine-node data-at={s.at}>
+            <circle cx={s.x} cy={s.y} r="4.2" />
+            <text x={s.x} y={s.y}>{s.n}</text>
+          </g>
+        ))}
+        <text class="routine__center" x="50" y="47">{site.loopLine.split(' ').slice(0, 2).join(' ')}</text>
+        <text class="routine__center routine__center--em" x="50" y="56">{site.loopLine.split(' ').slice(2).join(' ')}</text>
+      </svg>
     </div>
   </div>
 </section>
 
 <style is:global>
-  .routine__title { max-width: 16ch; }
-  .routine__day { position: relative; margin-top: clamp(56px, 7vw, 112px); }
-  /* the day as one line: a hairline with an amber fill that draws as the section scrolls past */
-  .routine__track { position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: var(--line-paper); overflow: hidden; }
-  .routine__fill { position: absolute; inset: 0; background: var(--amber); transform: scaleX(1); transform-origin: left center; }
-  html.js-motion .routine__fill { transform: scaleX(0); }
-  .routine__steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 48px clamp(20px, 3vw, 48px); }
-  .routine__step { position: relative; padding-top: 40px; }
-  .routine__dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; background: var(--paper); border: 2px solid var(--ink); transition: background-color 150ms var(--ease-standard), border-color 150ms var(--ease-standard); }
-  .routine__step.is-on .routine__dot, html:not(.js-motion) .routine__dot { background: var(--amber); border-color: var(--amber); }
-  .routine__when { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 3.2vw, 48px); line-height: 1; letter-spacing: var(--track-display); }
-  .routine__text { margin-top: 14px; max-width: 26ch; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.4; color: var(--ink-body); }
-  @media (max-width: 899px) {
-    /* stacked: the line runs down the left edge instead */
-    .routine__track { left: 5px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
-    .routine__fill { transform-origin: center top; }
-    html.js-motion .routine__fill { transform: scaleY(0); }
-    .routine__steps { grid-template-columns: 1fr; gap: 40px; }
-    .routine__step { padding: 0 0 0 36px; }
+  .routine__grid { display: flex; flex-wrap: wrap; gap: clamp(48px, 7vw, 120px); align-items: center; }
+  .routine__copy { flex: 6 1 420px; min-width: 0; }
+  .routine__title { max-width: 14ch; }
+  .routine__steps { list-style: none; padding: 0; margin: clamp(40px, 5vw, 72px) 0 0; display: grid; gap: 0; }
+  .routine__step { display: flex; gap: 20px; align-items: baseline; padding-block: 22px; border-top: 1px solid var(--line-paper); }
+  .routine__step:last-child { border-bottom: 1px solid var(--line-paper); }
+  .routine__n {
+    flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    border: 1.5px solid var(--ink); font-size: 14px; font-weight: 600; transform: translateY(-4px);
+    transition: background-color 200ms var(--ease-standard), border-color 200ms var(--ease-standard);
   }
+  .routine__step.is-on .routine__n, html:not(.js-motion) .routine__n { background: var(--amber); border-color: var(--amber); }
+  .routine__when { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 2.8vw, 42px); line-height: 1; letter-spacing: var(--track-display); }
+  .routine__text { margin-top: 10px; max-width: 40ch; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.45; color: var(--ink-body); }
+
+  .routine__ringwrap { flex: 5 1 320px; max-width: 560px; margin-inline: auto; }
+  .routine__ring { width: 100%; height: auto; overflow: visible; }
+  .routine__track { fill: none; stroke: var(--line-paper); stroke-width: 0.6; }
+  .routine__fill {
+    fill: none; stroke: var(--amber); stroke-width: 1.4; stroke-dasharray: 100; stroke-dashoffset: 0;
+    transform-origin: 50% 50%; transform: rotate(calc(var(--a0) - 90deg));
+  }
+  html.js-motion .routine__fill { stroke-dashoffset: 100; }
+  .routine__node circle { fill: var(--paper); stroke: var(--ink); stroke-width: 0.5; transition: fill 200ms var(--ease-standard), stroke 200ms var(--ease-standard); }
+  .routine__node text { font-family: var(--font-text); font-size: 3.4px; font-weight: 600; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+  .routine__node.is-on circle, html:not(.js-motion) .routine__node circle { fill: var(--amber); stroke: var(--amber); }
+  .routine__center { font-family: var(--font-display); font-size: 7px; letter-spacing: -0.03em; text-anchor: middle; fill: var(--ink); }
+  .routine__center--em { font-style: italic; }
 </style>

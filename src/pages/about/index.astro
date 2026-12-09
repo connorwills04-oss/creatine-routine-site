@@ -4,7 +4,7 @@ import Headline from '../../components/Headline.astro';
 import Button from '../../components/Button.astro';
 import Tbd from '../../components/Tbd.astro';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder.astro';
-import Canister from '../../components/Canister.astro';
+import Jar from '../../components/Jar.astro';
 ---
 <Base title="About" description="Why the routine is built around two moments of the day." tone="paper">
   <!-- REVIEW: regulatory review required -->
@@ -16,10 +16,10 @@ import Canister from '../../components/Canister.astro';
 
   <section class="section section--s" style="padding-top:0">
     <div class="wrap story">
-      <div class="story__photo" aria-hidden="true" data-can-turn><Canister kind="am" size="clamp(12px, 1.9vw, 26px)" turn={24} /><Canister kind="pm" size="clamp(12px, 1.9vw, 26px)" turn={-24} /></div>
+      <div class="story__photo" aria-hidden="true" data-can-turn><Jar kind="am" size="clamp(12px, 1.9vw, 26px)" turn={-20} /><Jar kind="pm" size="clamp(12px, 1.9vw, 26px)" turn={20} /></div>
       <div class="story__text">
         <p class="prose">Creatine monohydrate supports muscle when it is taken every day. Most tubs of it end up at the back of a cupboard, used for a week and then forgotten.</p>
-        <p class="prose">So the product is a pair of sticks tied to two moments that already exist: breakfast, and the laptop closing at the end of the day. There is nothing new to remember.</p>
+        <p class="prose">So Loop is a pair of sticks tied to two moments that already exist: breakfast, and the end of the day. Morning, night, repeat. There is nothing new to remember.</p>
         <!-- OPEN ITEM: founder story and founder name go here once written. -->
       </div>
     </div>
@@ -29,11 +29,11 @@ import Canister from '../../components/Canister.astro';
     <div class="wrap princ">
       <div class="princ__i princ__i--a">
         <h3 class="display display--h3">Routine first.</h3>
-        <p class="prose">The product is built around two fixed moments of the day, one in the morning and one in the evening.</p>
+        <p class="prose">The product is built around two fixed moments of the day, one in the morning and one at night.</p>
       </div>
       <div class="princ__i princ__i--b">
         <h3 class="display display--h3">Everything on the label.</h3>
-        <p class="prose">Every ingredient and amount is printed on the stick and the canister.</p>
+        <p class="prose">Every ingredient and amount is printed on the stick and the jar label.</p>
       </div>
       <div class="princ__i princ__i--c">
         <h3 class="display display--h3">Say what we know.</h3>
@@ -45,12 +45,12 @@ import Canister from '../../components/Canister.astro';
   <section class="section section--night section--xl close">
     <div class="wrap">
       <div class="close__cans">
-        <Canister kind="am" open size="clamp(11px, 1.7vw, 22px)" turn={26} />
-        <Canister kind="pm" open size="clamp(11px, 1.7vw, 22px)" turn={-26} />
+        <Jar kind="am" open size="clamp(11px, 1.7vw, 22px)" turn={-20} />
+        <Jar kind="pm" open size="clamp(11px, 1.7vw, 22px)" turn={20} />
       </div>
       <hr class="rule" style="margin:0" />
       <div class="close__row">
-        <Headline as="h2" size="h1">Sharper days. <em>Deeper nights.</em></Headline>
+        <Headline as="h2" size="h1">Morning. Night. <em>Repeat.</em></Headline>
         <Button href="/product/">Preorders aren't open yet</Button>
       </div>
     </div>
