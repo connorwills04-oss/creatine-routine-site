@@ -29,7 +29,7 @@ export const site = {
       name: 'AM',
       label: 'Morning stick',
       ingredients: [
-        { name: 'Creatine monohydrate', dose: '2.5 g' },
+        { name: 'Creatine monohydrate', dose: '5 g' },
         { name: 'Caffeine', dose: '100 mg' },
         { name: 'L-theanine', dose: '200 mg' },
       ],
@@ -39,7 +39,7 @@ export const site = {
       name: 'PM',
       label: 'Night stick',
       ingredients: [
-        { name: 'Creatine monohydrate', dose: '2.5 g' },
+        { name: 'Creatine monohydrate', dose: '5 g' },
         { name: 'Magnesium bisglycinate', dose: '200 mg elemental magnesium' },
       ],
       flavor: '[PM flavor]',
