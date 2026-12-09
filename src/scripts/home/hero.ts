@@ -1,15 +1,14 @@
 /**
- * Home hero: "the line". One CSS variable --s (0..1) on [data-hero] places the amber line and the night panel.
- *   load: wipe 1 -> 0.5 (1.2s, wipe ease)
- *   desktop (hover + fine pointer): line follows pointer x with lag (lerp 0.12), eases back to 0.5 on leave
- *   touch: drag the 44px handle (pointer events, touch-action: pan-y)
- *   scroll: hero pins, sFinal = sInteractive * (1 - p); at p = 1 the hero is fully night
- *   keyboard: handle is role="slider" (arrow keys, Home/End, PageUp/PageDown)
- *   reduced motion: static 0.5, no pin, no pointer follow (keyboard and drag still set the position instantly)
+ * Home hero: "the loop". CSS variables on [data-hero]:
+ *   --a    the dot's angle on the 24 h dial (0deg = noon at the top, clockwise)
+ *   --arc  length of the amber arc behind the dot, in degrees from the morning mark
+ *   --nr   radius of the night disc that opens from the centre of the dial
+ *   --tilt small sway for the jars (pointer on desktop)
+ *   load:   the dot laps the dial once and settles on the morning mark (1.6s)
+ *   scroll: hero pins; the dot travels morning -> night, then night opens out until the hero is fully night
+ *   reduced motion: static at the morning mark, no pin, no lap
  */
 import { gsap, ScrollTrigger, EASE, onMotionCleanup, prefersReducedMotion } from '../motion';
-
-const EDGE = 22; // px reserved each side of the track, must match the CSS calc
 
 function lineClear(): Promise<void> {
   const busy = (window as unknown as { __pageLine?: { busy: boolean } }).__pageLine?.busy;
@@ -21,132 +20,95 @@ function lineClear(): Promise<void> {
   });
 }
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (v: number) => v * v * (3 - 2 * v);
+
 async function initHero(): Promise<void> {
   await Promise.resolve(); // run after motion.ts initMotion() (which tears down earlier cleanups)
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const handle = hero?.querySelector<HTMLElement>('[data-hero-handle]');
-  if (!hero || !handle || hero.dataset.bound === '1') return;
+  if (!hero || hero.dataset.bound === '1') return;
   hero.dataset.bound = '1';
 
+  const a0 = Number(hero.dataset.a0 ?? -75);
+  const a1 = Number(hero.dataset.a1 ?? 135);
   const reduced = prefersReducedMotion();
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const st = { s: reduced ? 0.5 : 1, target: 0.5, p: 0, wiping: !reduced, dragging: false };
-  const clamp = (v: number) => Math.min(1, Math.max(0, v));
-  const track = () => Math.max(1, hero.clientWidth - EDGE * 2);
+  const st = { lap: reduced ? 0 : 1, p: 0, tilt: 0, tiltTarget: 0 };
+
+  // radius that covers the whole hero from the dial centre
+  let cover = 2000;
+  const measure = () => {
+    const dial = hero.querySelector<HTMLElement>('.hero__dial');
+    if (!dial) return;
+    const h = hero.getBoundingClientRect();
+    const d = dial.getBoundingClientRect();
+    const cx = d.left + d.width / 2 - h.left;
+    const cy = d.top + d.height / 2 - h.top;
+    cover = Math.hypot(Math.max(cx, h.width - cx), Math.max(cy, h.height - cy)) + 4;
+  };
 
   const render = () => {
-    const sf = st.s * (1 - st.p);
-    // at p = 1 the panel edge reaches x = 0 so the hero is fully night
-    const css = sf - (st.p * EDGE) / track();
-    hero.style.setProperty('--s', css.toFixed(5));
-    // the canisters turn a little toward the line as it moves
-    hero.style.setProperty('--tilt', ((sf - 0.5) * 22).toFixed(2) + 'deg');
-    handle.setAttribute('aria-valuenow', String(Math.round(st.s * 100)));
+    const travel = smooth(clamp01(st.p / 0.7));
+    const a = a0 - st.lap * 360 + (a1 - a0) * travel;
+    const arc = Math.max(0, a - a0);
+    const night = smooth(clamp01((st.p - 0.45) / 0.55));
+    hero.style.setProperty('--a', a.toFixed(2) + 'deg');
+    hero.style.setProperty('--arc', arc.toFixed(2));
+    hero.style.setProperty('--nr', (night * cover).toFixed(1) + 'px');
+    hero.style.setProperty('--tilt', st.tilt.toFixed(2) + 'deg');
+    hero.classList.toggle('is-night', night > 0.3);
   };
-  const xToS = (clientX: number) => clamp((clientX - hero.getBoundingClientRect().left - EDGE) / track());
 
+  measure();
   render();
 
-  let wipe: gsap.core.Tween | null = null;
-  const stopWipe = () => { if (wipe) { wipe.kill(); wipe = null; } st.wiping = false; };
-
+  let lap: gsap.core.Tween | null = null;
   if (!reduced) {
     lineClear().then(() => {
-      if (!hero.isConnected || hero.dataset.bound !== '1' || !st.wiping) return;
-      wipe = gsap.to(st, {
-        s: 0.5, duration: 1.2, ease: EASE.wipe, onUpdate: render,
-        onComplete: () => { st.wiping = false; wipe = null; },
-      });
+      if (!hero.isConnected || hero.dataset.bound !== '1') return;
+      lap = gsap.to(st, { lap: 0, duration: 1.6, ease: EASE.wipe, delay: 0.15, onUpdate: render, onComplete: () => { lap = null; } });
     });
   }
 
-  // desktop: lagged follow
+  // desktop: the jars sway a little toward the pointer
   const tick = () => {
-    if (reduced || st.wiping || st.dragging) return;
-    const d = st.target - st.s;
-    if (Math.abs(d) > 0.0004) { st.s += d * 0.12; render(); }
-    else if (st.s !== st.target) { st.s = st.target; render(); }
+    const d = st.tiltTarget - st.tilt;
+    if (Math.abs(d) > 0.01) { st.tilt += d * 0.08; render(); }
   };
-  const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse') st.target = xToS(e.clientX); };
-  const onLeave = (e: PointerEvent) => { if (e.pointerType === 'mouse') st.target = 0.5; };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = hero.getBoundingClientRect();
+    st.tiltTarget = ((e.clientX - r.left) / r.width - 0.5) * 30;
+  };
+  const onLeave = () => { st.tiltTarget = 0; };
   if (!reduced && fine) {
     hero.addEventListener('pointermove', onMove);
     hero.addEventListener('pointerleave', onLeave);
     gsap.ticker.add(tick);
   }
 
-  // touch / pen drag
-  let grab = 0;
-  const onDown = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' && fine) return;
-    stopWipe();
-    st.dragging = true;
-    handle.setPointerCapture(e.pointerId);
-    grab = EDGE + track() * st.s + hero.getBoundingClientRect().left - e.clientX;
-  };
-  const onDrag = (e: PointerEvent) => {
-    if (!st.dragging) return;
-    st.s = st.target = xToS(e.clientX + grab);
-    render();
-  };
-  const onUp = (e: PointerEvent) => {
-    if (!st.dragging) return;
-    st.dragging = false;
-    if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
-  };
-  handle.addEventListener('pointerdown', onDown);
-  handle.addEventListener('pointermove', onDrag);
-  handle.addEventListener('pointerup', onUp);
-  handle.addEventListener('pointercancel', onUp);
-
-  // keyboard
-  const onKey = (e: KeyboardEvent) => {
-    const step = 0.05;
-    let v: number | null = null;
-    switch (e.key) {
-      case 'ArrowLeft': case 'ArrowDown': v = st.s - step; break;
-      case 'ArrowRight': case 'ArrowUp': v = st.s + step; break;
-      case 'PageDown': v = st.s - 0.2; break;
-      case 'PageUp': v = st.s + 0.2; break;
-      case 'Home': v = 0; break;
-      case 'End': v = 1; break;
-    }
-    if (v === null) return;
-    e.preventDefault();
-    stopWipe();
-    st.s = st.target = clamp(v);
-    render();
-  };
-  handle.addEventListener('keydown', onKey);
-
-  // scroll: pin and sweep to night
   if (!reduced) {
     ScrollTrigger.create({
       trigger: hero,
       start: 'top top',
-      end: () => '+=' + Math.round(window.innerHeight * 0.9),
+      end: () => '+=' + Math.round(window.innerHeight * 1.1),
       pin: true,
       refreshPriority: 1, // measured before the triggers below it, so their positions include the pin distance
       scrub: true,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onUpdate: (self) => { st.p = self.progress; render(); },
-      onRefresh: (self) => { st.p = self.progress; render(); },
+      onRefresh: (self) => { measure(); st.p = self.progress; render(); },
     });
   }
-  const onResize = () => render();
+  const onResize = () => { measure(); render(); };
   window.addEventListener('resize', onResize);
 
   onMotionCleanup(() => {
-    stopWipe();
+    if (lap) { lap.kill(); lap = null; }
     gsap.ticker.remove(tick);
     hero.removeEventListener('pointermove', onMove);
     hero.removeEventListener('pointerleave', onLeave);
-    handle.removeEventListener('pointerdown', onDown);
-    handle.removeEventListener('pointermove', onDrag);
-    handle.removeEventListener('pointerup', onUp);
-    handle.removeEventListener('pointercancel', onUp);
-    handle.removeEventListener('keydown', onKey);
     window.removeEventListener('resize', onResize);
     delete hero.dataset.bound;
   });

@@ -1,8 +1,8 @@
 ---
 /**
- * "The line" page transition. Rendered once by Base.astro, persisted across navigations.
- * A fixed full-viewport panel with a 2px amber edge sweeps in from the right (300ms, wipe easing),
- * the router swaps the page behind it, then it exits left (300ms). Transform only. Skipped under reduced motion.
+ * "The loop" page transition. Rendered once by Base.astro, persisted across navigations.
+ * A fixed full-viewport panel opens as a circle from the centre of the screen (320ms, wipe easing),
+ * the router swaps the page behind it, then the circle closes back to a point (320ms). Skipped under reduced motion.
  * Panel colour = destination ground: night for routes in NIGHT_ROUTES (or when the incoming body has
  * data-tone="night"), paper otherwise. To make another route wipe to night, add its path to NIGHT_ROUTES below.
  * While the line is busy, window.__pageLine.busy is true; motion.ts waits for the 'line:revealing' event
@@ -11,15 +11,15 @@
 ---
 <div id="page-line" class="page-line" aria-hidden="true" transition:persist data-state="idle"></div>
 <style is:global>
-  .page-line { position: fixed; inset: 0; z-index: 900; pointer-events: none; visibility: hidden; background: var(--paper); transform: translate3d(100%, 0, 0); will-change: transform; }
+  .page-line { position: fixed; inset: 0; z-index: 900; pointer-events: none; visibility: hidden; background: var(--paper); clip-path: circle(0% at 50% 50%); will-change: clip-path; }
   .page-line[data-tone="night"] { background: var(--night); }
-  .page-line::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--amber); }
-  .page-line[data-phase="out"]::before { left: auto; right: 0; }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 </style>
 <script>
   const EASE = 'cubic-bezier(0.83, 0, 0.17, 1)';
-  const DUR = 300;
+  const DUR = 320;
+  const OPEN = 'circle(75% at 50% 50%)';
+  const SHUT = 'circle(0% at 50% 50%)';
   /** Destination paths (end-with match) whose transition wipes to night. */
   const NIGHT_ROUTES = ['/product/'];
 
@@ -31,11 +31,11 @@
   function run(el: HTMLElement, from: string, to: string): Promise<void> {
     return new Promise((res) => {
       const anim = el.animate(
-        [{ transform: `translate3d(${from},0,0)` }, { transform: `translate3d(${to},0,0)` }],
+        [{ clipPath: from }, { clipPath: to }],
         { duration: DUR, easing: EASE, fill: 'forwards' },
       );
       let done = false;
-      const end = () => { if (done) return; done = true; el.style.transform = `translate3d(${to},0,0)`; res(); };
+      const end = () => { if (done) return; done = true; el.style.clipPath = to; res(); };
       anim.onfinish = () => { end(); anim.cancel(); };
       anim.oncancel = () => end();
       // Never let navigation wait on an animation the browser has paused (hidden or throttled tab).
@@ -60,7 +60,7 @@
       failsafe = window.setTimeout(() => finish(), 6000);
       const original = ev.loader;
       ev.loader = async () => {
-        const cover = run(el, '100%', '0%');
+        const cover = run(el, SHUT, OPEN);
         await Promise.all([original(), cover]);
         // Incoming page declares night but the route list did not: correct the colour while fully covered.
         if (ev.newDocument?.body?.dataset.tone === 'night') el.dataset.tone = 'night';
@@ -71,7 +71,7 @@
       const el = panel();
       window.clearTimeout(failsafe);
       w.__pageLine!.busy = false;
-      if (el) { el.style.visibility = 'hidden'; el.style.transform = 'translate3d(100%,0,0)'; el.dataset.phase = 'in'; }
+      if (el) { el.style.visibility = 'hidden'; el.style.clipPath = SHUT; el.dataset.phase = 'in'; }
       document.dispatchEvent(new Event('line:revealing'));
     }
 
@@ -80,7 +80,7 @@
       if (!el || !w.__pageLine!.busy) return;
       el.dataset.phase = 'out';
       document.dispatchEvent(new Event('line:revealing'));
-      await run(el, '0%', '-100%');
+      await run(el, OPEN, SHUT);
       finish();
     });
   }

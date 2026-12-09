@@ -1,0 +1,85 @@
+---
+import { site, brandNamed } from '../config/site';
+/**
+ * The product, drawn as a glass jar of sticks (flat fills, hairline edges, no gradients or shadows).
+ * Everything is in em, so it scales as a unit with font-size.
+ * Props:
+ *   kind   'am' | 'pm'   AM = white lid and label, PM = night lid and label
+ *   open   lid off: sticks stand up out of the mouth (adds 3.2em above the jar)
+ *   size   CSS font-size for the whole unit (default '16px'). The jar is 6em wide and 12em tall.
+ *   turn   lean in degrees x10 (kept from the old canister API: +-24 leans about 2 degrees)
+ *   label  if given, role="img" + aria-label; otherwise aria-hidden (decorative)
+ *   class  extra classes
+ * Motion hook: set the CSS variable --tilt (an angle) on any ancestor and the jar sways with it.
+ */
+interface Props { kind: 'am' | 'pm'; open?: boolean; size?: string; turn?: number; label?: string; class?: string }
+const { kind, open = false, size = '16px', turn = 0, label, class: cls } = Astro.props;
+const f = site.formulas[kind];
+const top = open ? -32 : 0;
+const h = 120 - top;
+// sticks: x, width, top y (inside the jar), drawn behind the label
+const sticks: Array<[number, number]> = [
+  [8, open ? -22 : 26], [15, open ? -28 : 24], [22, open ? -18 : 27], [29, open ? -30 : 23],
+  [36, open ? -20 : 26], [43, open ? -26 : 24], [50, open ? -16 : 27],
+];
+---
+<div
+  class:list={['jar', `jar--${kind}`, open && 'jar--open', cls]}
+  style={`font-size:${size};--lean:${(turn * 0.08).toFixed(2)}deg`}
+  {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}
+>
+  <svg class="jar__svg" viewBox={`0 ${top} 60 ${h}`} width="6em" height={`${h / 10}em`} focusable="false">
+    <!-- glass body -->
+    <rect class="jar__neck" x="9" y="11" width="42" height="7" rx="1.5" />
+    <rect class="jar__glass" x="1.5" y="17" width="57" height="102" rx="9" />
+    {sticks.map(([x, y]) => (
+      <g class="jar__stick">
+        <rect x={x - 3} y={y} width="6" height={114 - y} />
+        <rect class="jar__band" x={x - 3} y={y + 3} width="6" height="2.4" />
+      </g>
+    ))}
+    <!-- glass sheen: one flat strip -->
+    <rect class="jar__sheen" x="6" y="26" width="2.2" height="80" rx="1.1" />
+    {!open && (
+      <g class="jar__lid">
+        <rect x="6" y="0.5" width="48" height="12" rx="2" />
+        <line x1="6" x2="54" y1="4.5" y2="4.5" />
+        <line x1="6" x2="54" y1="8.5" y2="8.5" />
+      </g>
+    )}
+    <!-- label -->
+    <rect class="jar__label" x="1.5" y="54" width="57" height="44" />
+    <circle class="jar__ring" cx="51" cy="61.5" r="2.6" />
+    <circle class="jar__dot" cx={kind === 'am' ? 49.2 : 52.8} cy={kind === 'am' ? 59.7 : 63.3} r="1" />
+    <text class="jar__brand" x="6" y="63.5">{brandNamed ? site.brand.name : site.brand.descriptor}</text>
+    <text class="jar__big" x="4.5" y="93">{f.name}</text>
+  </svg>
+</div>
+<style is:global>
+  .jar {
+    --j-glass: #E3E8E4; --j-glass-edge: #B4BDB7; --j-sheen: #F4F7F5;
+    --j-lid: #FFFFFF; --j-label: #FFFFFF; --j-ink: var(--night); --j-edge: #B9B4A9;
+    --j-stick: #FFFFFF; --j-stick-edge: #BDB8AD;
+    position: relative; display: inline-block; line-height: 0; flex: none;
+    transform-origin: 50% 100%;
+    transform: rotate(calc(var(--lean, 0deg) + var(--tilt, 0deg) * 0.18));
+  }
+  .jar--pm {
+    --j-lid: #0C0B0A; --j-label: #0C0B0A; --j-ink: var(--on-night); --j-edge: #4A4640;
+    --j-stick: #131211; --j-stick-edge: #4A4640;
+  }
+  .jar__svg { display: block; overflow: visible; }
+  .jar__glass { fill: var(--j-glass); stroke: var(--j-glass-edge); stroke-width: 0.6; }
+  .jar__sheen { fill: var(--j-sheen); }
+  .jar__neck { fill: var(--j-glass); stroke: var(--j-glass-edge); stroke-width: 0.6; }
+  .jar__stick rect { fill: var(--j-stick); stroke: var(--j-stick-edge); stroke-width: 0.4; }
+  .jar__stick .jar__band { fill: var(--amber); stroke: none; }
+  .jar__lid rect { fill: var(--j-lid); stroke: var(--j-edge); stroke-width: 0.6; }
+  .jar__lid line { stroke: var(--j-edge); stroke-width: 0.4; }
+  .jar__label { fill: var(--j-label); stroke: var(--j-edge); stroke-width: 0.5; }
+  .jar__ring { fill: none; stroke: var(--j-ink); stroke-width: 0.7; }
+  .jar__dot { fill: var(--amber); }
+  .jar__brand { fill: var(--j-ink); font-family: var(--font-display); font-size: 6px; letter-spacing: -0.02em; }
+  .jar__big { fill: var(--j-ink); font-family: var(--font-display); font-size: 27px; letter-spacing: -0.05em; }
+  .jar--pm .jar__big { font-style: italic; }
+</style>

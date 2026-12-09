@@ -5,8 +5,8 @@
  */
 export const site = {
   brand: {
-    name: 'Bookend',
-    descriptor: 'the creatine routine',
+    name: 'Loop',
+    descriptor: 'the daily creatine loop',
   },
   /** Pre-launch: emits <meta name="robots" content="noindex, nofollow">. Set false at launch. */
   noindex: true,
@@ -18,6 +18,10 @@ export const site = {
     { label: 'FAQ', href: '/faq/' },
   ],
   tagline: 'Sharper days. Deeper nights.',
+  /** The loop line: the AM to PM cycle, said once. */
+  loopLine: 'Morning. Night. Repeat.',
+  /** Clock times the routine is drawn at on the loop (24 h). Used for placement on the dial, not as instructions. */
+  times: { am: 7, pm: 21 },
   fdaDisclaimer:
     'These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.',
   formulas: {
@@ -25,20 +29,36 @@ export const site = {
       name: 'AM',
       label: 'Morning stick',
       ingredients: [
-        { name: 'Creatine monohydrate', dose: '3 g' },
+        { name: 'Creatine monohydrate', dose: '5 g' },
+        { name: 'Caffeine', dose: '100 mg' },
         { name: 'L-theanine', dose: '200 mg' },
       ],
       flavor: '[AM flavor]',
     },
     pm: {
       name: 'PM',
-      label: 'Evening stick',
+      label: 'Night stick',
       ingredients: [
-        { name: 'Creatine monohydrate', dose: '3 g' },
+        { name: 'Creatine monohydrate', dose: '5 g' },
         { name: 'Magnesium bisglycinate', dose: '200 mg elemental magnesium' },
       ],
       flavor: '[PM flavor]',
     },
+  },
+  /**
+   * Prices are not final (a $79 / $89 / $99 preorder test is pending; the leading option is $99 a month,
+   * or $267 for a 3-month prepay). Leave bracketed until decided: the site renders "Price TBA".
+   * When set, use display strings such as '$99'. Shopify prices replace these at runtime once connected.
+   */
+  pricing: {
+    monthly: '[price]',
+    prepay3: '[price]',
+  },
+  /** How the kit arrives. Plain labelled glass jars ship with the second order, then refills. */
+  kit: {
+    firstOrder: 'A month of morning and night sticks.',
+    secondOrder: 'Your refill, plus two glass jars to keep the sticks in.',
+    after: 'Refills every month. The jars stay.',
   },
   legal: {
     name: 'Prooformance LLC (Idaho)',

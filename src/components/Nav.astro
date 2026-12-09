@@ -1,6 +1,7 @@
 ---
 import { site, brandLabel } from '../config/site';
 import { u } from '../lib/url';
+import LoopMark from './LoopMark.astro';
 /**
  * Site nav. Props:
  *   tone 'paper' | 'night' | 'blend'
@@ -17,7 +18,7 @@ const isCurrent = (href: string) => here === u(href).replace(/\/?$/, '/');
 ---
 <header class={`nav nav--${tone}`} data-nav>
   <div class="nav__inner">
-    <a class="nav__brand" href={u('/')} aria-label={`${brandLabel}, home`} aria-current={isCurrent('/') ? 'page' : undefined}>{brandLabel}</a>
+    <a class="nav__brand" href={u('/')} aria-label={`${brandLabel}, home`} aria-current={isCurrent('/') ? 'page' : undefined}><LoopMark mono={tone === 'blend'} /><span>{brandLabel}</span></a>
     <div class="nav__right">
       <nav class="nav__links" id="nav-links" aria-label="Primary" data-nav-links>
         {site.nav.map((l) => (
@@ -34,7 +35,9 @@ const isCurrent = (href: string) => here === u(href).replace(/\/?$/, '/');
   .nav--night { --nav-fg: var(--on-night); --nav-bg: var(--night); --nav-line: var(--line-night-2); }
   .nav--blend { --nav-fg: #fff; --nav-bg: transparent; --nav-line: transparent; position: static; border-bottom: 0; }
   .nav__inner { max-width: var(--max); margin-inline: auto; padding: 0 var(--gutter); min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; position: relative; }
-  .nav__brand { font-family: var(--font-display); font-size: clamp(19px, 5.2vw, 28px); white-space: nowrap; letter-spacing: -0.02em; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap); }
+  .nav__brand { font-family: var(--font-display); font-size: clamp(19px, 5.2vw, 28px); white-space: nowrap; letter-spacing: -0.02em; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; gap: 0.32em; min-height: var(--tap); }
+  .nav__brand .loopmark { transition: transform 600ms var(--ease-entrance); }
+  .nav__brand:hover .loopmark { transform: rotate(360deg); }
   .nav__right { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
   .nav__links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
   .nav__links a, .nav__cart, .nav__toggle { font-family: var(--font-text); font-size: 15px; font-weight: 500; text-decoration: none; min-height: var(--tap); display: inline-flex; align-items: center; gap: 8px; }

@@ -1,26 +1,33 @@
 ---
 import Headline from '../Headline.astro';
 import Button from '../Button.astro';
-import Canister from '../Canister.astro';
+import Jar from '../Jar.astro';
+import { preordersOpen } from '../../config/site';
 ---
 <section class="section section--amber section--xl closing">
+  <svg class="closing__loop" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" />
+  </svg>
   <div class="wrap closing__inner">
     <div class="closing__text">
-      <Headline as="h2" size="hero" class="closing__title">Sharper days. <em>Deeper nights.</em></Headline>
-      <div class="closing__action"><Button href="/product/" class="closing__btn">Preorders aren't open yet</Button></div>
+      <Headline as="h2" size="hero" class="closing__title">Morning. Night. <em>Repeat.</em></Headline>
+      <div class="closing__action"><Button href="/product/" class="closing__btn">{preordersOpen ? 'Preorder the starter kit' : "Preorders aren't open yet"}</Button></div>
     </div>
     <div class="closing__cans" aria-hidden="true" data-can-turn>
-      <Canister kind="am" size="clamp(13px, 2.1vw, 30px)" turn={24} />
-      <Canister kind="pm" size="clamp(13px, 2.1vw, 30px)" turn={-24} />
+      <Jar kind="am" size="clamp(13px, 2.1vw, 30px)" turn={-20} />
+      <Jar kind="pm" size="clamp(13px, 2.1vw, 30px)" turn={20} />
     </div>
   </div>
 </section>
 
 <style is:global>
-  .closing__inner { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: clamp(40px, 6vw, 96px); }
+  .closing { position: relative; overflow: hidden; }
+  .closing__loop { position: absolute; right: -18vw; top: 50%; width: max(70vw, 640px); transform: translateY(-50%); pointer-events: none; }
+  .closing__loop circle { fill: none; stroke: var(--night); stroke-width: 0.25; opacity: 0.5; }
+  .closing__inner { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: clamp(40px, 6vw, 96px); }
   .closing__text { flex: 7 1 480px; min-width: 0; }
-  .closing__cans { flex: none; display: flex; align-items: flex-end; gap: clamp(44px, 5.5vw, 88px); padding: 0 clamp(24px, 3vw, 56px) 8px; line-height: 0; }
-  .closing .can { --c-edge: #0C0B0A; }
+  .closing__cans { flex: none; display: flex; align-items: flex-end; gap: clamp(32px, 4.5vw, 72px); padding: 0 clamp(24px, 3vw, 56px) 8px; line-height: 0; }
+  .closing .jar { --j-edge: #0C0B0A; --j-glass-edge: #0C0B0A; }
   .closing__title { max-width: 12ch; }
   .closing__action { margin-top: clamp(32px, 5vw, 64px); }
   .btn.closing__btn { background: var(--night); color: var(--paper); }

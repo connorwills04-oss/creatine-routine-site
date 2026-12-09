@@ -1,6 +1,6 @@
 # Creatine routine site
 
-Static marketing site for Bookend (Astro 5, TypeScript, plain CSS, GSAP + Lenis). Preorders are not open, and the site does not take payment.
+Static marketing site for Loop (Astro 5, TypeScript, plain CSS, GSAP + Lenis). Preorders are not open, and the site does not take payment.
 
 ## Hosting
 

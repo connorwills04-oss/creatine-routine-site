@@ -3,17 +3,18 @@ import { site } from '../../config/site';
 import Headline from '../Headline.astro';
 import Label from '../Label.astro';
 import Tbd from '../Tbd.astro';
-import Canister from '../Canister.astro';
+import Jar from '../Jar.astro';
 /** Ingredient section. kind 'am' = "Sharper days" on paper; 'pm' = "Deeper nights" on night (mirrored 5+7). */
 interface Props { kind: 'am' | 'pm' }
 const { kind } = Astro.props;
 const f = site.formulas[kind];
 const notes: Record<string, string> = {
   'Creatine monohydrate': kind === 'am'
-    ? 'In the morning stick and the evening stick. Creatine monohydrate supports muscle when taken every day.'
-    : 'The same creatine monohydrate, in the evening stick.',
-  'L-theanine': 'An amino acid found in tea, in the morning stick.',
-  'Magnesium bisglycinate': 'In the evening stick. Magnesium supports muscle and nerve function.',
+    ? 'In both sticks. Creatine monohydrate supports muscle when taken every day.'
+    : 'The same creatine monohydrate, in the night stick. No caffeine here.',
+  Caffeine: 'About as much as a cup of coffee, in the morning stick only.',
+  'L-theanine': 'An amino acid found in tea, paired with the caffeine in the morning stick.',
+  'Magnesium bisglycinate': 'In the night stick. Magnesium supports muscle and nerve function.',
 };
 const isAm = kind === 'am';
 ---
@@ -38,7 +39,7 @@ const isAm = kind === 'am';
       {!isAm && <p class="claim-disclaimer">{site.fdaDisclaimer}</p>}
     </div>
     <div class="ing__stage" aria-hidden="true">
-      <div class="ing__can" data-can-turn><Canister kind={kind} open size="clamp(14px, 2.4vw, 36px)" turn={isAm ? -30 : 30} /></div>
+      <div class="ing__can" data-can-turn><Jar kind={kind} open size="clamp(14px, 2.4vw, 36px)" turn={isAm ? -20 : 20} /></div>
     </div>
   </div>
 </section>
